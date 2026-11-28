@@ -4,6 +4,7 @@
 #include "rtl837x_regs.h"
 #include "rtl837x_port.h"
 #include "rtl837x_phy.h"
+#include "rtl837x_serdes.h"
 #include "phy.h"
 #include "machine.h"
 #include "boot.h"
@@ -25,12 +26,14 @@ void static sds_init(void)
 
 	// PHY Initialization:
 	REG_WRITE(0x2f8, 0, 0, pval >> 8, pval);
-	delay(20);
+	// Delay 20mS
+	delay(4);
 
 	pval &= 0xfff0;
 	pval |= 0x0a;
 	REG_WRITE(0x2f4, 0, 0, pval >> 8, pval);
-	delay(10);
+	// Delay 10mS
+	delay(2);
 
 	phy_write_mask(0x1, PHY_MMD30, 0xd, pval);
 
@@ -113,27 +116,10 @@ void rtl8373_init(void) __banked
 	// Disable all SERDES for configuration
 	REG_SET(RTL837X_REG_SDS_MODES, 0x000037ff);
 
-	// q000601:c800 Q000601:c804 q000601:c804 Q000601:c800
-	sds_read(0, 0x06, 0x01);
-	uint16_t pval = SFR_DATA_U16;
-	sds_write_v(0, 0x06, 0x01, pval | 0x04);
-	delay(50);
-	sds_read(0, 0x06, 0x01);
-	pval = SFR_DATA_U16;
-	sds_write_v(0, 0x06, 0x01, pval & 0xfffb);
-
 	phy_config_8224();
-	sds_config_mac(1, SDS_OFF);    // Off for now until SFP+ port used
-	sds_config_mac(2, SDS_SGMII);  // For RTL8224
-	sds_config(0, SDS_QXGMII);     // For RTL8224
+	sds_pcs_config(0, SDS_10G_QXGMII, true); // RTL8224
 
-	// SDS 1 setup
-	// q012100:4902 Q012100:4906 q013605:0000 Q013605:4000 Q011f02:001f q011f15:0086
-	sds_write_v(1, 0x21, 0x00, 0x4906);
-	sds_write_v(1, 0x36, 0x05, 0x4000);
-	sds_write_v(1, 0x1f, 0x02, 0x001f);
-	sds_read(1, 0x1f, 0x15);
-	pval = SFR_DATA_U16;
+	sds_pcs_config(1, SDS_OFF, true);    // Off for now until SFP+ port used
 
 	// r0a90:000000f3 R0a90-000000fc
 	reg_read_m(RTL837X_CFG_PHY_MDI_REVERSE);

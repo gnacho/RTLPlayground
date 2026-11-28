@@ -67,25 +67,13 @@
 #define RTL837X_SDS_INDACS_CMD			0x3F8
 #define RTL837X_SDS_INDACS_WRITE_DATA	0x400
 #define RTL837X_REG_SDS_MODES			0x7b20
-
+#define  RTL837X_REG_SDS_MODES_MAC8_8221_BIT 22
+#define  RTL837X_REG_SDS_MODES_MAC3_8221_BIT 21
 /*
  * PHY
  */
  #define RTL837X_CFG_PHY_TX_POLARITY_SWAP	0xA94
  #define RTL837X_CFG_PHY_MDI_REVERSE		0xA90
-
-/*
- * 5 Bits each give the state of the 2 SerDes of the RTL8372
- * Values are:
- */
-#define SDS_SGMII		0x02
-#define SDS_1000BX_FIBER	0x04
-#define SDS_100FX		0x05
-#define SDS_QXGMII		0x0d
-#define SDS_HISGMII		0x12
-#define SDS_HSG			0x16
-#define SDS_10GR		0x1a
-#define SDS_OFF			0x1f
 
 #define RTL837X_REG_LINKS	0x63f0
 #define RTL837X_REG_LINKS_89	0x63f4

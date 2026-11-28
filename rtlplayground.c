@@ -20,6 +20,7 @@
 #include "rtl837x_init.h"
 #include "rtl837x_lldp.h"
 #include "rtl837x_cabletest.h"
+#include "rtl837x_serdes.h"
 #include "dhcp.h"
 #include "cmd_parser.h"
 #include "cmd_editor.h"
@@ -781,6 +782,35 @@ void sds_write_v(uint8_t sds_id, uint8_t page, uint8_t reg, uint16_t v)
 }
 
 
+/*
+ * Read a SerDes register in the SoC
+ * Input must be: sds_id = 0/1, page < 128,  reg <= 0xff
+ * The result is in SFR A6 and A7 (SFR_DATA_8, SFR_DATA_0)
+ */
+void sds_modify(uint8_t sds_id, uint8_t page, uint8_t reg, uint16_t mask, uint16_t set)
+{
+#ifdef REGDBG
+	print_string("q"); print_byte(sds_id); print_byte(page); print_byte(reg);
+#endif
+	SFR_93 = reg;			// 93
+	SFR_94 = page << 1 | sds_id;	// 94
+	SFR_EXEC_GO = SFR_EXEC_READ_SDS;
+	do {
+	} while (SFR_EXEC_STATUS != 0);
+
+#ifdef REGDBG
+	write_char(':'); print_byte(SFR_DATA_8); print_byte(SFR_DATA_0); write_char(' ');
+#endif
+	uint16_t val = SFR_DATA_U16;
+	val &= ~mask;
+	val |= set;
+	SFR_DATA_U16 = val;
+	SFR_EXEC_GO = SFR_EXEC_WRITE_SDS;
+	do {
+	} while (SFR_EXEC_STATUS != 0);
+}
+
+
 void print_sfr_data(void)
 {
 	write_char('0');
@@ -1132,14 +1162,14 @@ void check_links(void)
 			// Handle link change of the RTL8221 PHY, adjust SDS mode, RTL8261BE always uses SDS_QXGMII
 			if (!machine.n_10g && p5_last != p5) {
 				if (p5 == 0x5)	// 2.5GBit Mode
-					sds_config(0, SDS_HISGMII);
+					sds_pcs_config(0, SDS_2G5_SGMII, true);
 				else		// 1GBit and 100Mbit
-					sds_config(0, SDS_SGMII);
+					sds_pcs_config(0, SDS_SGMII, true);
 			}
 			if (machine.n_10g)
-				sds_config(0, SDS_QXGMII);
+				sds_pcs_config(0, SDS_10G_USXGMII, true);
 			if (machine.n_10g == 2)
-				sds_config(1, SDS_QXGMII);
+				sds_pcs_config(1, SDS_10G_USXGMII, true);
 		} else {
 			cpy_4(linkbits_last, sfr_data);
 		}

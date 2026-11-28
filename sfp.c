@@ -11,6 +11,7 @@
 #include "rtl837x_pins.h"
 #include "rtl837x_phy.h"
 #include "rtl837x_port.h"
+#include "rtl837x_serdes.h"
 #include "machine.h"
 #include "phy.h"
 #include "boot.h"
@@ -56,11 +57,11 @@ static inline uint8_t sfp_rate_to_sds_config(uint8_t rate)
 	if (rate == 0x1 || rate == 0x2)
 		return SDS_100FX;
 	if (rate == 0xc || rate == 0xd)
-		return SDS_1000BX_FIBER;
+		return SDS_1000BASEX;
 	if (rate >= 0x19 && rate <= 0x20)  // Ethernet 2.5 GBit
-		return SDS_HSG;
+		return SDS_2500BASEX;
 	if (rate >= 0x62 /* && rate < 0x70 */) // Force higher rates to 10G (e.g., 25G, 50G)
-		return SDS_10GR;
+		return SDS_10GBASER;
 
 	return 0xff;
 }
@@ -188,7 +189,7 @@ static bool sfp_module_read(uint8_t sfp)
 		return false;
 
 	sfp_apply_quirks(sfp);
-	sds_config(machine.sfp_port[sfp].sds, sfp_rate_to_sds_config(rate));
+	sds_pcs_config(machine.sfp_port[sfp].sds, sfp_rate_to_sds_config(rate), true);
 
 	return true;
 }
