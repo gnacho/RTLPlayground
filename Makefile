@@ -208,6 +208,7 @@ $(CONFIG):
 SRCS = \
 	$(MACHINE_SRC) \
 	$(MACHINE_INIT_SRC) \
+	machine.c \
 	cmd_editor.c \
 	cmd_parser.c \
 	dhcp.c \

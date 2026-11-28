@@ -3,7 +3,6 @@
 
 #include <stdbool.h>
 
-void rtl8372_init(void) __banked;
-void rtl8373_init(void) __banked;
+void rtl837x_init(void) __banked;
 
 #endif

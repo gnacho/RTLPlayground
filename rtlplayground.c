@@ -1142,8 +1142,10 @@ void handle_button(void)
 
 void check_links(void)
 {
-	reg_read_m(RTL837X_REG_LINKS_89);
-	__xdata uint8_t linkbits_p89 = sfr_data[3];
+	reg_read(RTL837X_REG_LINKS_89);
+	__xdata uint8_t linkbits_p89 = SFR_DATA_0;
+
+	__xdata uint8_t change_sds[2] = { SDS_OFF, SDS_OFF };
 
 	reg_read_m(RTL837X_REG_LINKS);
 	if (cmp_4(sfr_data, linkbits_last) || (linkbits_p89 != linkbits_last_p89)) {
@@ -1154,24 +1156,59 @@ void check_links(void)
 		print_byte(linkbits_last_p89); print_byte(linkbits_last[0]); print_byte(linkbits_last[1]);
 		print_byte(linkbits_last[2]); print_byte(linkbits_last[3]);
 		print_string(">\n");
-		linkbits_last_p89 = linkbits_p89;
-		if (!machine_detected.isRTL8373 && machine.n_sfp != 2) {
-			uint8_t p5 = sfr_data[2] >> 4;
-			uint8_t p5_last = linkbits_last[2] >> 4;
-			cpy_4(linkbits_last, sfr_data);
-			// Handle link change of the RTL8221 PHY, adjust SDS mode, RTL8261BE always uses SDS_QXGMII
-			if (!machine.n_10g && p5_last != p5) {
-				if (p5 == 0x5)	// 2.5GBit Mode
-					sds_pcs_config(0, SDS_2G5_SGMII, true);
-				else		// 1GBit and 100Mbit
-					sds_pcs_config(0, SDS_SGMII, true);
+
+		for (uint8_t port = 0; port < CPU_LOGICAL_PORT; port++) {
+			// Skip unused ports
+			if (machine.log_to_phys_port[port] == NOP)
+				continue;
+			uint8_t new;
+			uint8_t old;
+			if (port < 8) {
+				uint8_t idx = port >> 1;
+				new = sfr_data[3-idx];
+				old = linkbits_last[3-idx];
+			} else {
+				new = linkbits_p89;
+				old = linkbits_last_p89;
+				linkbits_last_p89 = linkbits_p89;
 			}
-			if (machine.n_10g)
-				sds_pcs_config(0, SDS_10G_USXGMII, true);
-			if (machine.n_10g == 2)
-				sds_pcs_config(1, SDS_10G_USXGMII, true);
-		} else {
-			cpy_4(linkbits_last, sfr_data);
+			if (port & 1) {
+				new = (new << 4) | (new >> 4);
+				old = (old << 4) | (old >> 4);
+			}
+			new &= 0x0F;
+			old &= 0x0F;
+
+			uint8_t diff = new ^ old;
+			bool change = diff != 0;
+
+			if (change) {
+				print_phys_port(port);
+				if (port_to_sds_usage(port) == SDS_EPHY) {
+					print_string(" EPHY");
+					// RTL8221B need a SDS mode change for 2.5G-bit.
+					uint8_t sds = port == MAC_SDS1;
+					if (machine.sds_settings[sds].sds_settings_t.ephy.type == RTL8221B) {
+						print_string(" RTL8221B");
+						if (new == 0x05)
+							change_sds[sds] = SDS_2G5_SGMII;
+						else if (old == 0x05)
+							change_sds[sds] = SDS_SGMII;
+					}
+				}
+
+				write_char(':');
+				print_byte(old);
+				write_char('>');
+				print_byte(new);
+				write_char('\n');
+			}
+		}
+		cpy_4(linkbits_last, sfr_data);
+
+		for (uint8_t sds = 0; sds < 2; sds++) {
+			if (change_sds[sds] != SDS_OFF)
+				sds_pcs_config(sds, change_sds[sds], true);
 		}
 	}
 }
@@ -1713,10 +1750,7 @@ void main(void)
 
 	set_sys_led_state(SYS_LED_SLOW);
 
-	if (machine_detected.isRTL8373)
-		rtl8373_init();
-	else
-		rtl8372_init();
+	rtl837x_init();
 	delay(1000);
 
 	check_and_flash_update_image();
