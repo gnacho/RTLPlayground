@@ -3,15 +3,18 @@
 
 __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
-	.n_sfp = 1,
 	.log_to_phys_port = {1, 2, 3, 4, 5, 6, 7, 8, 9},
-	.phys_to_log_port = {0, 1, 2, 3, 4, 5, 6, 7, 8},
-	.is_sfp = {0, 0, 0, 0, 0, 0, 0, 0, 1},
-	.sfp_port[0].pin_detect = GPIO38,
-	.sfp_port[0].pin_los = GPIO37,
-	.sfp_port[0].pin_tx_disable = GPIO_NA,
-	.sfp_port[0].sds = 1,
-	.sfp_port[0].i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
+	// RTL8224
+	.sds_settings[0].usage = SDS_EPHY,
+	.sds_settings[0].sds_settings_t.ephy.type = RTL8224,
+	.sds_settings[0].sds_settings_t.ephy.phy_addr = 0,
+	.sds_settings[0].sds_settings_t.ephy.reset_pin = GPIO_NA,
+	// SFP-PORT
+	.sds_settings[1].usage = SDS_SFP,
+	.sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO38,
+	.sds_settings[1].sds_settings_t.sfp.pin_los = GPIO37,
+	.sds_settings[1].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+	.sds_settings[1].sds_settings_t.sfp.i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
 	.reset_pin = GPIO48_I2C_SCL1,
 	// Factory MAC (the one on the label), in its own flash sector
 	.mac_flash_offset = 0x1FC000,
@@ -19,9 +22,10 @@ __code const struct machine machine = {
 	.port_led_set = { 0, 0, 0, 0, 0, 0, 0, 0, 1},
 	.led_sets = {
 		{
-			/* SET0: RJ45  2.5G = amber, 1G/100M/10M = green */
-			LEDS_2G5 | LEDS_LINK | LEDS_ACT, /* amber */
-			LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT, /* green */
+			/* RJ45: amber */
+			LEDS_2G5 | LEDS_LINK | LEDS_ACT, 
+			/* green */
+			LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT,
 			0,
 			0
 		},

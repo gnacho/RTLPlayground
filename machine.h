@@ -115,7 +115,7 @@ enum sds_type {
 
 // External PHY types.
 enum phy_type {
-	RTL8224,   // Default 4-port 2.5Gbit PHY which normaly used with a RTL8382
+	RTL8224,   // Default 4-port 2.5Gbit PHY which normally used with a RTL8373
 	RTL8221B,  // 1-port 2.5Gbit PHY
 	RTL8261BE, // 1-port  10gbit PHY
 };
@@ -125,7 +125,7 @@ struct sfp_port
 	uint8_t pin_detect; // gpio number 0-63, 0xFF = don't have it?
 	uint8_t pin_los; // gpio number 0-63, 0xFF = don't have it?
 	uint8_t pin_tx_disable; // gpio number 0-63, 0xFF = not present
-	uint8_t i2c;
+	uint8_t i2c; // I2C-bus, use the I2C-BUS-macro.
 };
 
 struct ext_phy
@@ -153,13 +153,13 @@ struct machine {
 	char machine_name[30];
 	uint8_t isRTL8373;
 	uint8_t log_to_phys_port[9];
-	// sfp_port[0] is directly linked to MAC 3 / SDS0 (MAC_SDS0)
-	// sfp_port[1] is directly linked to MAC 8 / SDS1 (MAC_SDS1)
+	// sds_settings[0] is directly linked to MAC 3 / SDS0 (MAC_SDS0)
+	// sds_settings[1] is directly linked to MAC 8 / SDS1 (MAC_SDS1)
 	// sfp_port struct holds the settings for the devices connected to the SDSx-port.
 	// - In case of 
 	//   - SFP-CAGE use struct sfp_port.
-	//   - external PHY, MDIO-address, max-linkspeed etc, use struct ext_phy.
-	//   - fixed-link, linkspeed, use struct fixed_link.
+	//   - External PHY, MDIO-address, max-linkspeed etc, use struct ext_phy.
+	//   - Fixed-link, linkspeed, use struct fixed_link.
 	struct sds_settings sds_settings[2];
 	uint8_t reset_pin;
 	struct high_leds high_leds;
