@@ -1,5 +1,11 @@
 #define MACHINE_CHIPSET RTL8372
 #include "machine_defs.h"
+#include "rtl837x_phy.h"
+
+__code const struct phy_settings_rtl8261be rtl8261be_settings = {
+	.serdes_hso_inv = true,
+	.serdes_hsi_inv = false,
+};
 
 __code const struct machine machine = {
     MACHINE_COMMON_SETTING,
@@ -10,13 +16,13 @@ __code const struct machine machine = {
     .sds_settings[0].sds_settings_t.ephy.type = RTL8261BE,
     .sds_settings[0].sds_settings_t.ephy.phy_addr = 3,
     .sds_settings[0].sds_settings_t.ephy.reset_pin = GPIO_NA,
-    .rtl8261_sds_inv = RTL8261_HSO_INV,	// as the stock firmware sets it
+    .sds_settings[0].sds_settings_t.ephy.settings = ((const __code void *)(&rtl8261be_settings)),
     // Right port
     .sds_settings[1].usage = SDS_EPHY,
     .sds_settings[1].sds_settings_t.ephy.type = RTL8261BE,
     .sds_settings[1].sds_settings_t.ephy.phy_addr = 8,
     .sds_settings[1].sds_settings_t.ephy.reset_pin = GPIO_NA,
-    .rtl8261_sds_inv = RTL8261_HSO_INV,	// as the stock firmware sets it
+    .sds_settings[1].sds_settings_t.ephy.settings = ((const __code void *)(&rtl8261be_settings)),
     .reset_pin = GPIO54_ACL_BIT2_EN,
     .high_leds = { .mux = LED_28_SYS | LED_29, .enable = LED_28_SYS | LED_29 },
     .port_led_set = { 0, 0, 0, 1, 0, 0, 0, 0, 1 },

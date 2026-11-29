@@ -133,7 +133,18 @@ void phy_config_8261(uint8_t phy) __banked
 	phy_write(phy, PHY_MMD30, 0x00c2, 0x880d); // p031e.00c2:880d P000008.1e0000c2:880d
 	phy_write(phy, PHY_MMD30, 0x03f1, 0x0072); // p031e.03f1:0072 P000008.1e0003f1:0072
 	phy_write(phy, PHY_MMD30, 0x02a2, 0x0010); // p031e.02a2:0010 P000008.1e0002a2:0010
-	phy_modify(phy, PHY_MMD30, PHY_MMD30_SDS_GLOBAL_CFG, RTL8261_HSO_INV | RTL8261_HSI_INV, machine.rtl8261_sds_inv); // per board, ZX310S: P000008.1e0000c1:0167
+
+	// Apply Serdes settings
+	uint8_t sds = phy == MAC_SDS1;
+	__code const struct phy_settings_rtl8261be * setting = (__code const struct phy_settings_rtl8261be *)machine.sds_settings[sds].sds_settings_t.ephy.settings;
+	if (setting) {
+		uint8_t rtl8261_sds_inv = 0x00;
+		if (setting->serdes_hso_inv)
+			rtl8261_sds_inv |= RTL8261_HSO_INV;
+		if (setting->serdes_hsi_inv)
+			rtl8261_sds_inv |= RTL8261_HSI_INV;
+		phy_modify(phy, PHY_MMD30, PHY_MMD30_SDS_GLOBAL_CFG, RTL8261_HSO_INV | RTL8261_HSI_INV, rtl8261_sds_inv);
+	}
 
 	phy_read(phy, 0x01, 0x0000);
 	print_phy_data(); // p0301.0000:2040

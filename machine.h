@@ -133,6 +133,7 @@ struct ext_phy
 	enum phy_type type;
 	uint8_t phy_addr;
 	uint8_t reset_pin;
+	__code const void * settings; // Extra settings for the external PHY. Null means no settings.
 };
 
 struct fixed_link
@@ -183,8 +184,6 @@ struct machine {
 	// overridden" and keeps the reset default, which every board without
 	// mirrored pairs relies on.
 	uint8_t mdi_cfg;
-	// RTL8261BE SerDes lane polarity (MMD30 0xc1) per board, 0 = no inversion
-	uint8_t rtl8261_sds_inv;
 };
 
 struct machine_runtime

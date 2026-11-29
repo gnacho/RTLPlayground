@@ -19,6 +19,11 @@ struct phy_settings {
 	uint8_t is10g_port;
 };
 
+struct phy_settings_rtl8261be {
+	bool serdes_hso_inv; // Serdes Invert lane output
+	bool serdes_hsi_inv; // Serdes Invert lane input
+};
+
 extern __xdata struct phy_settings phy_settings;
 
 void rtl8224_phy_enable(void) __banked;
