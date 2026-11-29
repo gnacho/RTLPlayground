@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "rtl837x_serdes.h"
 
 #define MACHINE_STR_HELPER(x)  #x
 #define MACHINE_STR(x) MACHINE_STR_HELPER(x)
