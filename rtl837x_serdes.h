@@ -78,7 +78,7 @@ enum sds_modes
     SDS_OFF = 0x1F,
 };
 
-void sds_pcs_config(uint8_t sds, enum sds_modes interface, bool en_inband) __banked;
+void sds_pcs_config(uint8_t sds, __xdata enum sds_modes interface, __xdata bool en_inband) __banked;
 
 #endif
 

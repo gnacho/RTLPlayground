@@ -203,7 +203,7 @@ void handle_sfp(void) __banked
 		if (machine.sds_settings[sds].usage != SDS_SFP)
 			continue;
 
-		uint8_t port = sds == 1 ? MAC_SDS1 : MAC_SDS0;
+		__xdata uint8_t port = sds == 1 ? MAC_SDS1 : MAC_SDS0;
 
 		if (!gpio_pin_test(machine.sds_settings[sds].sds_settings_t.sfp.pin_detect)) {
 			if (sfp_pins_last & (0x1 << (sds << 2))) {

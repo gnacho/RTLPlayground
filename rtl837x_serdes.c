@@ -274,14 +274,14 @@ void static serdes_reset_x(uint8_t sds) {
 		return;
 	}
 	
-	bool link_ok = (val & SDS_CTRL01_XSG_STS_LINK_OK) != 0;
 	bool sync_ok = (val & SDS_CTRL01_XSG_STS_SYNC_OK) != 0;
-
 	if (sync_ok == false)
 		goto reset;
-	else
+	else {
+		bool link_ok = (val & SDS_CTRL01_XSG_STS_LINK_OK) != 0;
 		if (link_ok == false)
 			goto reset;
+	}
 	return;
 
 reset:
@@ -315,13 +315,13 @@ void static serdes_reset_r(uint8_t sds) {
 	sds_read(sds, 0x1f, 0x15);
 	val = SFR_DATA_U16;
 
-	bool rx_idle = (val & BITU16(7)) == BITU16(7);
 	bool nsq = (val & BITU16(6)) == BITU16(6);
+	if (nsq == false)
+		goto no_reset;
 
-	if (!(nsq == true || rx_idle == false)) {
-		print_string("No reset because not active\n");
-		return;
-	}
+	bool rx_idle = (val & BITU16(7)) == BITU16(7);
+	if (rx_idle == true)
+		goto no_reset;
 
 	sds_read(sds, SDS_PAGE_CTRL05, SDS_REG_CTRL05_10GR_STS);
 	val = SFR_DATA_U16;
@@ -337,6 +337,10 @@ void static serdes_reset_r(uint8_t sds) {
 		if (hi_ber == true)
 			goto reset;
 	}
+	return;
+
+no_reset:
+	print_string("No reset because not active\n");
 	return;
 
 reset:
@@ -356,7 +360,7 @@ reset:
 	delay(4);
 }
 
-void static serdes_an_patch(uint8_t sds, enum sds_modes interface) {
+void static serdes_an_patch(uint8_t sds, __xdata enum sds_modes interface) {
 	__code const struct sds_patch_entry *ptr;
 
 	bool isN = machine_detected.isN;
@@ -473,7 +477,7 @@ void print_sds_mode(enum sds_modes interface) {
 	print_string(msg);
 }
 
-void sds_pcs_config(uint8_t sds, enum sds_modes interface, bool en_inband) __banked {
+void sds_pcs_config(uint8_t sds, __xdata enum sds_modes interface, __xdata bool en_inband) __banked {
 	print_string("Set SDS: "); print_byte(sds);
     print_string(", mode: ");
 	print_sds_mode(interface);

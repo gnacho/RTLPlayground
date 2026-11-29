@@ -699,7 +699,7 @@ void port_eee_status(uint8_t port) __banked
 	print_string("Port: "); print_phys_port(port);
 	print_string(": ");
 
-	bool phy_support_10g = false;
+	__xdata bool phy_support_10g = false;
 
 	int8_t sds = port_to_sds(port);
 	if (sds >= 0) {
@@ -714,7 +714,7 @@ void port_eee_status(uint8_t port) __banked
 				return;
 				break;
 			case SDS_EPHY:
-				phy_support_10g = get_phy_max_speed(machine.sds_settings[sds].sds_settings_t.ephy.type);
+				phy_support_10g = get_phy_max_speed(machine.sds_settings[sds].sds_settings_t.ephy.type) == PHY_SPEED_10G;
 				break;
 			default:
 				print_string("Unused\n");
