@@ -192,6 +192,27 @@ struct machine_runtime
 	uint8_t isN : 1;
 };
 
+// Datasheet say if the PHY_AD[3] are pulled down the phy_addr is forced to 1.
+// But the phy don't reply on 1, so it is really zero.
+// Note: that force the hardware address to non-zero, phy replies fine on that address.
+//       But also to zero, because it supports zero as a boardcast address.
+//       This can be disables via a sw-setting.
+// 		 When hw-address = 0, then the phy still replies on 0 even when boardcast is disables.
+//       When hw-address >= 0, only replies on 0 when boardcast-bit is enabled.
+#define PHY_ADDR_RTL8221B_DEFAULT 0
+
+#define EPHY_RTL8221B(phy_address, pin_reset)     \
+    {                                             \
+        .usage = SDS_EPHY,                        \
+        .sds_settings_t = {                       \
+            .ephy = {                             \
+                .type      = RTL8221B,            \
+                .phy_addr  = (phy_address),       \
+                .reset_pin = (pin_reset)          \
+            }                                     \
+        }                                         \
+	}
+
 #define PHY_ADDR_RTL8261BE_MAC3_DEFAULT 0
 #define PHY_ADDR_RTL8261BE_MAC8_DEFAULT 16
 
@@ -207,7 +228,6 @@ struct machine_runtime
             }                                     \
         }                                         \
     }
-
 
 void machine_custom_init(void) __banked;
 int8_t phys_to_log_port(uint8_t phys_port);
