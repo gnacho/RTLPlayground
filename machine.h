@@ -241,6 +241,16 @@ struct machine_runtime
         }                                         \
     }
 
+#define FIXED_LINK(sds_mode)        \
+    {                               \
+        .usage = SDS_FIXED_LINK,    \
+        .sds_settings_t = {         \
+            .fl = {                 \
+                .mode = (sds_mode), \
+            }                       \
+        }                           \
+    }
+
 void machine_custom_init(void) __banked;
 int8_t phys_to_log_port(uint8_t phys_port);
 bool is_slot_sfp(uint8_t slot);
