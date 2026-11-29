@@ -4,11 +4,7 @@
 __code const struct machine machine = {
     MACHINE_COMMON_SETTING,
 	.log_to_phys_port = {1, 2, 3, 4, 5, 6, 7, 8, 9},
-	// RTL8224
-	.sds_settings[0].usage = SDS_EPHY,
-	.sds_settings[0].sds_settings_t.ephy.type = RTL8224,
-	.sds_settings[0].sds_settings_t.ephy.phy_addr = 0,
-	.sds_settings[0].sds_settings_t.ephy.reset_pin = GPIO_NA,
+	.sds_settings[0] = EPHY_RTL8224(GPIO_NA),
 	// SFP-PORT
 	.sds_settings[1].usage = SDS_SFP,
 	.sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO30_ACL_BIT3_EN,

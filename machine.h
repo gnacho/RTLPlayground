@@ -192,6 +192,18 @@ struct machine_runtime
 	uint8_t isN : 1;
 };
 
+#define EPHY_RTL8224(pin_reset)           \
+    {                                     \
+        .usage = SDS_EPHY,                \
+        .sds_settings_t = {               \
+            .ephy = {                     \
+                .type      = RTL8224,     \
+                .phy_addr  = 0,       	  \
+				.reset_pin = (pin_reset)  \
+            }                             \
+        }                                 \
+    }
+
 // Datasheet say if the PHY_AD[3] are pulled down the phy_addr is forced to 1.
 // But the phy don't reply on 1, so it is really zero.
 // Note: that force the hardware address to non-zero, phy replies fine on that address.
