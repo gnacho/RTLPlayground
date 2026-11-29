@@ -192,6 +192,23 @@ struct machine_runtime
 	uint8_t isN : 1;
 };
 
+#define PHY_ADDR_RTL8261BE_MAC3_DEFAULT 0
+#define PHY_ADDR_RTL8261BE_MAC8_DEFAULT 16
+
+#define EPHY_RTL8261BE(phy_address, pin_reset, settings_ptr) \
+    {                                             \
+        .usage = SDS_EPHY,                        \
+        .sds_settings_t = {                       \
+            .ephy = {                             \
+                .type      = RTL8261BE,           \
+                .phy_addr  = (phy_address),       \
+                .reset_pin = (pin_reset),         \
+                .settings  = ((const __code void *)(&settings_ptr)) \
+            }                                     \
+        }                                         \
+    }
+
+
 void machine_custom_init(void) __banked;
 int8_t phys_to_log_port(uint8_t phys_port);
 bool is_slot_sfp(uint8_t slot);

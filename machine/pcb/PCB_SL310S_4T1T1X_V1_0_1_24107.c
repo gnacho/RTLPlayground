@@ -11,11 +11,7 @@ __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
 	.log_to_phys_port = {NOP, NOP, NOP, 5, 1, 2, 3, 4, 6},
     // Left port
-    .sds_settings[0].usage = SDS_EPHY,
-    .sds_settings[0].sds_settings_t.ephy.type = RTL8261BE,
-    .sds_settings[0].sds_settings_t.ephy.phy_addr = 3,
-    .sds_settings[0].sds_settings_t.ephy.reset_pin = GPIO_NA,
-	.sds_settings[0].sds_settings_t.ephy.settings = ((const __code void *)(&rtl8261be_settings)),
+    .sds_settings[0] = EPHY_RTL8261BE(PHY_ADDR_RTL8261BE_MAC3_DEFAULT, GPIO_NA, rtl8261be_settings),
     // SFP port
     .sds_settings[1].usage = SDS_SFP,
     .sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO38,
