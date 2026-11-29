@@ -338,9 +338,9 @@ bool send_counters(uint8_t phys_port)
 	if (IS_PHYS_PORT_INVALID(log_port))
 		goto err;
 
-	dbg_string("send_counters called: "); dbg_byte(phys_port_idx); dbg_char('\n');
+	dbg_string("send_counters called: "); dbg_byte(log_port); dbg_char('\n');
 	slen = strtox(outbuf, HTTP_RESPONSE_JSON);
-	dbg_string("sending counters\n"); dbg_byte(phys_port_idx);
+	dbg_string("sending counters\n"); dbg_byte(log_port);
 
 	char_to_html('[');
 	for (uint8_t counter = 0; counter < 0x37; counter++) {
