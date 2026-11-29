@@ -497,7 +497,7 @@ static void scenario_growing_window(void)
 static void scenario_rexmit_after_shrink(void)
 {
 	uint8_t original[MSS_FULL + 64];
-	int original_len, same = 1;
+	int original_len, early, same = 1;
 
 	session_start(MSS_FULL);
 	request_file(MSS_FULL);
@@ -517,7 +517,9 @@ static void scenario_rexmit_after_shrink(void)
 	memset(&uip_buf[UIP_LLH_LEN + 40], 0xaa, MSS_FULL);
 
 	last_tx_len = 0;
-	run_periodic(UIP_RTO + 2);
+	run_periodic(UIP_RTO * UIP_RTO_PERIODS);
+	early = last_tx_len;
+	run_periodic(2 * UIP_RTO_PERIODS);
 
 	if (last_tx_len != original_len || memcmp(last_tx, original, original_len))
 		same = 0;
@@ -527,6 +529,7 @@ static void scenario_rexmit_after_shrink(void)
 		       original_len, last_tx_len);
 
 	CHECK(original_len > 0, "retransmission: the first segment went out");
+	CHECK(!early, "retransmission: none while UIP_RTO periods have not passed");
 	CHECK(same, "retransmission: the repeat carries the same bytes");
 }
 

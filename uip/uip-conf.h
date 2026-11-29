@@ -110,6 +110,7 @@ typedef unsigned short uip_stats_t;
  */
 #define UIP_CONF_IDLE_PERIODS 200
 #define UIP_CONF_IDLE_TIMEOUT 30
+#define UIP_CONF_RTO_PERIODS 10
 
 /**
  * Maximum number of listening TCP ports. TODO: increase this!

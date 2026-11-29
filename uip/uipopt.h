@@ -279,6 +279,12 @@
  */
 #define UIP_RTO         3
 
+#ifndef UIP_CONF_RTO_PERIODS
+#define UIP_RTO_PERIODS 1
+#else /* UIP_CONF_RTO_PERIODS */
+#define UIP_RTO_PERIODS UIP_CONF_RTO_PERIODS
+#endif /* UIP_CONF_RTO_PERIODS */
+
 /**
  * The maximum number of times a segment should be retransmitted
  * before the connection should be aborted.
