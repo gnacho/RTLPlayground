@@ -88,10 +88,9 @@ void rtl8224_phy_enable(void) __banked
 }
 
 
-void phy_config_8261(uint8_t phy, uint8_t sds) __banked
+void phy_config_8261(uint8_t phy) __banked
 {
 	print_string("phy_config_8261: phy "); print_byte(phy);
-	print_string(" sds "); print_byte(sds); write_char('\n');
 	phy_write(phy, PHY_MMD30, 0x141, 0x80aa);  // P000008.1e000141:80aa P000008.1e000143:8c07 p031e.0143:0c07
 	phy_write(phy, PHY_MMD30, 0x143, 0x8c07);
 	phy_read(phy, PHY_MMD30, 0x143);

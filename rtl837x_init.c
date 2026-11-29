@@ -141,7 +141,7 @@ void rtl837x_init(void) __banked
 						rtl8224_phy_enable();
 						break;
 					case RTL8261BE:
-						phy_config_8261(mac, sds);
+						phy_config_8261(mac);
 						sds_pcs_config(sds, SDS_10G_USXGMII, true);
 						break;
 					case RTL8221B:
