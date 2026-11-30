@@ -96,7 +96,7 @@ struct high_leds {
 };
 
 // Port/Mac not used/connected,
-#define NOP (0x00)
+#define NOP (0xFF)
 #define IS_PHYS_PORT_INVALID(port) (port == NOP)
 
 // SDSx in on PORT/MACx
