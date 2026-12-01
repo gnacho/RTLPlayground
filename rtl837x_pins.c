@@ -11,7 +11,7 @@ extern __xdata uint8_t sfr_data[4];
 #pragma constseg BANK2
 
 /* Returns RTL837X_REG_GPIO_XX_OUTPUT register address */
-static uint16_t gpio_output_reg(uint8_t pin) __banked{
+static uint16_t gpio_output_reg(uint8_t pin) __banked {
 	return pin < 32 ? RTL837X_REG_GPIO_00_31_OUTPUT : RTL837X_REG_GPIO_32_63_OUTPUT;
 } 
 
@@ -70,6 +70,10 @@ static void gpio_mux_setup(uint8_t pin) __banked
 	}
 }
 
+/*
+ * Setup a GPIO pin as input
+ * pin: GPIO pin number 0-63
+ */
 void gpio_input_setup(uint8_t pin) __banked {
 	if (pin == GPIO_NA) { 
 		return;
@@ -79,18 +83,37 @@ void gpio_input_setup(uint8_t pin) __banked {
 	reg_bit_clear(gpio_direction_reg(pin), (pin % 32));
 }
 
-void gpio_output_setup(uint8_t pin, __xdata uint8_t initial_val) __banked{
-	if (pin == GPIO_NA) { 
+/*
+ * Setup a GPIO pin as output
+ * pin: GPIO pin number 0-63
+ * initial_val: 1 for bit set in RTL837X_REG_GPIO_xx_OUTPUT, 0 for bit not set
+ */
+void gpio_output(uint8_t pin, __xdata bool initial_val) __banked {
+	if (pin == GPIO_NA)
 		return;
-	}
-	gpio_mux_setup(pin);
+
+	uint16_t reg = gpio_output_reg(pin);
 
 	// We need to setup value before enabling output on PIN
 	if (initial_val) {
-		reg_bit_set(gpio_output_reg(pin), (pin % 32));
+		reg_bit_set(reg, (pin % 32));
 	} else {
-		reg_bit_clear(gpio_output_reg(pin), (pin % 32));
+		reg_bit_clear(reg, (pin % 32));
 	}
+}
+
+/*
+ * Setup a GPIO pin as output
+ * pin: GPIO pin number 0-63
+ * initial_val: 1 for bit set in RTL837X_REG_GPIO_xx_OUTPUT, 0 for bit not set
+ */
+void gpio_output_setup(uint8_t pin, __xdata bool initial_val) __banked {
+	if (pin == GPIO_NA)
+		return;
+
+	gpio_mux_setup(pin);
+
+	gpio_output(pin, initial_val);
 
 	reg_bit_set(gpio_direction_reg(pin), (pin % 32));
 }
