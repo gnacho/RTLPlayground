@@ -11,6 +11,7 @@
 #include "rtl837x_pins.h"
 #include "rtl837x_phy.h"
 #include "rtl837x_port.h"
+#include "rtl837x_serdes.h"
 #include "machine.h"
 #include "phy.h"
 #include "boot.h"
@@ -56,11 +57,11 @@ static inline uint8_t sfp_rate_to_sds_config(uint8_t rate)
 	if (rate == 0x1 || rate == 0x2)
 		return SDS_100FX;
 	if (rate == 0xc || rate == 0xd)
-		return SDS_1000BX_FIBER;
+		return SDS_1000BASEX;
 	if (rate >= 0x19 && rate <= 0x20)  // Ethernet 2.5 GBit
-		return SDS_HSG;
+		return SDS_2500BASEX;
 	if (rate >= 0x62 /* && rate < 0x70 */) // Force higher rates to 10G (e.g., 25G, 50G)
-		return SDS_10GR;
+		return SDS_10GBASER;
 
 	return 0xff;
 }
@@ -147,10 +148,12 @@ void sfp_apply_quirks(uint8_t sfp) __banked __reentrant
 /* Inititalize SFP GPIOs */
 void setup_sfp_gpio(void) __banked
 {
-	for (uint8_t sfp = 0; sfp < machine.n_sfp; sfp++) {
-		gpio_input_setup(machine.sfp_port[sfp].pin_detect);
-		gpio_input_setup(machine.sfp_port[sfp].pin_los);
-		gpio_output_setup(machine.sfp_port[sfp].pin_tx_disable, 0);
+	for (uint8_t sfp = 0; sfp < 2; sfp++) {
+		if (machine.sds_settings[sfp].usage != SDS_SFP)
+			continue;
+		gpio_input_setup(machine.sds_settings[sfp].sds_settings_t.sfp.pin_detect);
+		gpio_input_setup(machine.sds_settings[sfp].sds_settings_t.sfp.pin_los);
+		gpio_output_setup(machine.sds_settings[sfp].sds_settings_t.sfp.pin_tx_disable, 0);
 	}
 }
 
@@ -188,49 +191,53 @@ static bool sfp_module_read(uint8_t sfp)
 		return false;
 
 	sfp_apply_quirks(sfp);
-	sds_config(machine.sfp_port[sfp].sds, sfp_rate_to_sds_config(rate));
+	sds_pcs_config(sfp, sfp_rate_to_sds_config(rate), true);
 
 	return true;
 }
 
 
-
-
 void handle_sfp(void) __banked
 {
-	for (uint8_t sfp = 0; sfp < machine.n_sfp; sfp++) {
-		if (!gpio_pin_test(machine.sfp_port[sfp].pin_detect)) {
-			if (sfp_pins_last & (0x1 << (sfp << 2))) {
-				sfp_pins_last &= ~(0x01 << (sfp << 2));
-				print_string("\n<MODULE INSERTED>  Slot: "); write_char('1' + sfp);
-				timer_set(&sfp_wake[sfp], SFP_WAKE_TICKS);
-				sfp_wake_pending[sfp] = 1;
-			} else if (sfp_wake_pending[sfp] && timer_expired(&sfp_wake[sfp])) {
-				sfp_wake_pending[sfp] = 0;
-				if (!sfp_module_read(sfp)) {
+	for (__xdata uint8_t sds = 0; sds < 2; sds++) {
+		if (machine.sds_settings[sds].usage != SDS_SFP)
+			continue;
+
+		__xdata uint8_t port = sds == 1 ? MAC_SDS1 : MAC_SDS0;
+
+		if (!gpio_pin_test(machine.sds_settings[sds].sds_settings_t.sfp.pin_detect)) {
+			if (sfp_pins_last & (0x1 << (sds << 2))) {
+				sfp_pins_last &= ~(0x01 << (sds << 2));
+				print_string("\n<MODULE INSERTED>  port: "); print_phys_port(port); write_char('\n');
+				timer_set(&sfp_wake[sds], SFP_WAKE_TICKS);
+				sfp_wake_pending[sds] = 1;
+			} else if (sfp_wake_pending[sds] && timer_expired(&sfp_wake[sds])) {
+				sfp_wake_pending[sds] = 0;
+				if (!sfp_module_read(sds)) {
 					print_string("SFP: an I2C read failed, retrying on the next poll\n");
-					sfp_pins_last |= 0x01 << (sfp << 2);
+					sfp_pins_last |= 0x01 << (sds << 2);
 				}
 			}
 		} else {
-			if (!(sfp_pins_last & (0x1 << (sfp << 2)))) {
-				sfp_pins_last |= 0x01 << (sfp << 2);
-				sfp_wake_pending[sfp] = 0;
-				print_string("\n<MODULE REMOVED>  Slot: "); write_char('1' + sfp); write_char('\n');
+			if (!(sfp_pins_last & (0x1 << (sds << 2)))) {
+				sfp_pins_last |= 0x01 << (sds << 2);
+				sfp_wake_pending[sds] = 0;
+				print_string("\n<MODULE REMOVED>  port: "); print_phys_port(port); write_char('\n');
+				sds_pcs_config(sds, SDS_OFF, false);
 			}
 		}
 
-		if (machine.sfp_port[sfp].pin_los == GPIO_NA)
+		if (machine.sds_settings[sds].sds_settings_t.sfp.pin_los == GPIO_NA)
 			continue;
-		if (!gpio_pin_test(machine.sfp_port[sfp].pin_los)) {
-			if (sfp_pins_last & (0x2 << (sfp << 2))) { // 0x2 0x08
-				sfp_pins_last &= ~(0x02 << (sfp << 2));
-				print_string("\n<SFP-RX OK>  Slot: "); write_char('1' + sfp); write_char('\n');
+		if (!gpio_pin_test(machine.sds_settings[sds].sds_settings_t.sfp.pin_los)) {
+			if (sfp_pins_last & (0x2 << (sds << 2))) { // 0x2 0x08
+				sfp_pins_last &= ~(0x02 << (sds << 2));
+				print_string("\n<SFP-RX OK>  port: "); print_phys_port(port); write_char('\n');
 			}
 		} else {
-			if (!(sfp_pins_last & 0x2 << (sfp << 2))) {
-				sfp_pins_last |= 0x02 << (sfp << 2);
-				print_string("\n<SFP-RX LOS>  Slot: "); write_char('1' + sfp); write_char('\n');
+			if (!(sfp_pins_last & 0x2 << (sds << 2))) {
+				sfp_pins_last |= 0x02 << (sds << 2);
+				print_string("\n<SFP-RX LOS>  port: "); print_phys_port(port); write_char('\n');
 			}
 		}
 	}

@@ -128,27 +128,52 @@ cages.
 The struct should contain important comments such as the LED colour and
 port-type as shown in the following example and nothing else:
 
+When a port is unused mark that location with `NOP`.
+When the serdes is unused, mark it with `.sds_settings[sds].usage = SDS_UNUSED`.
+
+Serdes `usage` has many mode:
+- `SDS_UNUSED`: When the serdes is unused.
+- `SDS_SFP`: Serdes is connected to a SFP-cage, see `struct sfp_port`.
+- `SDS_FIXED_LINK`: Serdes is connected to a other chip eg RTL8372, see `struct fixed_link`.
+  Please use FIXED_LINK-macro `FIXED_LINK(sds_mode)`.
+- `SDS_EPHY`: When connected to an external PHY, see `struct ephy`.
+  For the supported PHYs there are macros to simplify the init.
+  - RTL8224: `EPHY_RTL8224(pin_reset)`
+  - EPHY_RTL8221B: `EPHY_RTL8221B(phy_address, pin_reset)`
+    `phy_address` probbely `0`, use `PHY_ADDR_RTL8221B_DEFAULT`-define.
+  - EPHY_RTL8261BE: `RTL8261BE(phy_address, pin_reset, settings_ptr)`
+    Use on top of the machine-struct the EPHY_RTL8261BE settings.
+```c
+#include "rtl837x_phy.h"
+
+__code const struct phy_settings_rtl8261be rtl8261be_settings = {
+	.serdes_hso_inv = <bool-value>,
+	.serdes_hsi_inv = <bool-value>,
+};
+```
+
+
 ```c
 #include "machine_defs.h"
+#include "rtl837x_phy.h"
+
+__code const struct phy_settings_rtl8261be rtl8261be_settings = {
+	.serdes_hso_inv = false,
+	.serdes_hsi_inv = true,
+};
 
 __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
 	.n_sfp = 2,
-	.log_to_phys_port = {0, 0, 0, 6, 1, 2, 3, 4, 5},
-	.phys_to_log_port = {4, 5, 6, 7, 8, 3, 0, 0, 0},
-	.is_sfp= {0, 0, 0, 2, 0, 0, 0, 0, 1},
-	// Left SFP port (J4)
-	.sfp_port[0].pin_detect = GPIO30_ACL_BIT3_EN,
-	.sfp_port[0].pin_los = GPIO_NA,
-	.sfp_port[0].pin_tx_disable = GPIO_NA,
-	.sfp_port[0].sds = 1,
-	.sfp_port[0].i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
-	// Right SFP port (J2)
-	.sfp_port[1].pin_detect = GPIO50_I2C_SCL2_UART1_TX,
-	.sfp_port[1].pin_los = GPIO_NA,
-	.sfp_port[1].pin_tx_disable = GPIO_NA,
-	.sfp_port[1].sds = 0,
-	.sfp_port[1].i2c = I2CBUS( GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1 ),
+	.log_to_phys_port = {NOP, NOP, NOP, 5, 1, 2, 3, 4, 6},
+    // Left port
+    .sds_settings[0] = EPHY_RTL8261BE(MAC_SDS0, GPIO_NA, rtl8261be_settings),
+    // SFP port
+    .sds_settings[1].usage = SDS_SFP,
+    .sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO38,
+    .sds_settings[1].sds_settings_t.sfp.pin_los = GPIO_NA,
+    .sds_settings[1].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+    .sds_settings[1].sds_settings_t.sfp.i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
 	.reset_pin = GPIO54_ACL_BIT2_EN,
 	.high_leds = { .mux = LED_27 | LED_29, .enable = LED_28_SYS | LED_29 },
 	.port_led_set = { 0, 0, 0, 1, 0, 0, 0, 0, 1},
@@ -179,12 +204,8 @@ Keep it as the first initializer and list the board-specific fields after it.
 | Field | Meaning |
 |-------|---------|
 | `MACHINE_COMMON_SETTING` | expands to `machine_name` (`FRIENDLY_NAME`) and `isRTL8373` (`1` for `RTL8373`, `0` for `RTL8372`) |
-| `n_sfp` | number of SFP+ cages |
-| `n_10g` | SerDes 10G capability used by the RTL837xN init: `0` none, `1` one, `2` two 10G-capable SerDes |
 | `log_to_phys_port[9]` | logical port (0-based index) → physical front-panel port number |
-| `phys_to_log_port[9]` | the inverse, physical port 1 is index 0, unused slots are 0 |
-| `is_sfp[9]` | `0` for copper, `1` for left slot and `2` for right slot |
-| `sfp_port[2]` | per-cage wiring, `sfp_port[0]` is the leftmost cage |
+| `sds_settings[2]` | per-serdes settings, 0 = serdes 0 = MAC 3, 1 = serdes 1 = MAC 8 |
 | `reset_pin` | GPIO of the reset button, `GPIO_NA` if unpopulated |
 | `high_leds` | mux/enable for the LED pins 27–29 (`LED_27`, `LED_28_SYS`, `LED_29`) |
 | `port_led_set[9]` | which LED set (0–3) each logical port uses |

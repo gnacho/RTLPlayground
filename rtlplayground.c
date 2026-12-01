@@ -20,6 +20,7 @@
 #include "rtl837x_init.h"
 #include "rtl837x_lldp.h"
 #include "rtl837x_cabletest.h"
+#include "rtl837x_serdes.h"
 #include "dhcp.h"
 #include "cmd_parser.h"
 #include "cmd_editor.h"
@@ -781,6 +782,35 @@ void sds_write_v(uint8_t sds_id, uint8_t page, uint8_t reg, uint16_t v)
 }
 
 
+/*
+ * Read a SerDes register in the SoC
+ * Input must be: sds_id = 0/1, page < 128,  reg <= 0xff
+ * The result is in SFR A6 and A7 (SFR_DATA_8, SFR_DATA_0)
+ */
+void sds_modify(uint8_t sds_id, uint8_t page, uint8_t reg, uint16_t mask, uint16_t set)
+{
+#ifdef REGDBG
+	print_string("q"); print_byte(sds_id); print_byte(page); print_byte(reg);
+#endif
+	SFR_93 = reg;			// 93
+	SFR_94 = page << 1 | sds_id;	// 94
+	SFR_EXEC_GO = SFR_EXEC_READ_SDS;
+	do {
+	} while (SFR_EXEC_STATUS != 0);
+
+#ifdef REGDBG
+	write_char(':'); print_byte(SFR_DATA_8); print_byte(SFR_DATA_0); write_char(' ');
+#endif
+	uint16_t val = SFR_DATA_U16;
+	val &= ~mask;
+	val |= set;
+	SFR_DATA_U16 = val;
+	SFR_EXEC_GO = SFR_EXEC_WRITE_SDS;
+	do {
+	} while (SFR_EXEC_STATUS != 0);
+}
+
+
 void print_sfr_data(void)
 {
 	write_char('0');
@@ -1112,8 +1142,10 @@ void handle_button(void)
 
 void check_links(void)
 {
-	reg_read_m(RTL837X_REG_LINKS_89);
-	__xdata uint8_t linkbits_p89 = sfr_data[3];
+	reg_read(RTL837X_REG_LINKS_89);
+	__xdata uint8_t linkbits_p89 = SFR_DATA_0;
+
+	__xdata uint8_t change_sds[2] = { SDS_OFF, SDS_OFF };
 
 	reg_read_m(RTL837X_REG_LINKS);
 	if (cmp_4(sfr_data, linkbits_last) || (linkbits_p89 != linkbits_last_p89)) {
@@ -1124,24 +1156,59 @@ void check_links(void)
 		print_byte(linkbits_last_p89); print_byte(linkbits_last[0]); print_byte(linkbits_last[1]);
 		print_byte(linkbits_last[2]); print_byte(linkbits_last[3]);
 		print_string(">\n");
-		linkbits_last_p89 = linkbits_p89;
-		if (!machine_detected.isRTL8373 && machine.n_sfp != 2) {
-			uint8_t p5 = sfr_data[2] >> 4;
-			uint8_t p5_last = linkbits_last[2] >> 4;
-			cpy_4(linkbits_last, sfr_data);
-			// Handle link change of the RTL8221 PHY, adjust SDS mode, RTL8261BE always uses SDS_QXGMII
-			if (!machine.n_10g && p5_last != p5) {
-				if (p5 == 0x5)	// 2.5GBit Mode
-					sds_config(0, SDS_HISGMII);
-				else		// 1GBit and 100Mbit
-					sds_config(0, SDS_SGMII);
+
+		for (uint8_t port = 0; port < CPU_LOGICAL_PORT; port++) {
+			// Skip unused ports
+			if (machine.log_to_phys_port[port] == NOP)
+				continue;
+			uint8_t new;
+			uint8_t old;
+			if (port < 8) {
+				uint8_t idx = port >> 1;
+				new = sfr_data[3-idx];
+				old = linkbits_last[3-idx];
+			} else {
+				new = linkbits_p89;
+				old = linkbits_last_p89;
+				linkbits_last_p89 = linkbits_p89;
 			}
-			if (machine.n_10g)
-				sds_config(0, SDS_QXGMII);
-			if (machine.n_10g == 2)
-				sds_config(1, SDS_QXGMII);
-		} else {
-			cpy_4(linkbits_last, sfr_data);
+			if (port & 1) {
+				new = (new << 4) | (new >> 4);
+				old = (old << 4) | (old >> 4);
+			}
+			new &= 0x0F;
+			old &= 0x0F;
+
+			uint8_t diff = new ^ old;
+			bool change = diff != 0;
+
+			if (change) {
+				print_phys_port(port);
+				if (port_to_sds_usage(port) == SDS_EPHY) {
+					print_string(" EPHY");
+					// RTL8221B need a SDS mode change for 2.5G-bit.
+					uint8_t sds = port == MAC_SDS1;
+					if (machine.sds_settings[sds].sds_settings_t.ephy.type == RTL8221B) {
+						print_string(" RTL8221B");
+						if (new == 0x05)
+							change_sds[sds] = SDS_2G5_SGMII;
+						else if (old == 0x05)
+							change_sds[sds] = SDS_SGMII;
+					}
+				}
+
+				write_char(':');
+				print_byte(old);
+				write_char('>');
+				print_byte(new);
+				write_char('\n');
+			}
+		}
+		cpy_4(linkbits_last, sfr_data);
+
+		for (uint8_t sds = 0; sds < 2; sds++) {
+			if (change_sds[sds] != SDS_OFF)
+				sds_pcs_config(sds, change_sds[sds], true);
 		}
 	}
 }
@@ -1683,10 +1750,7 @@ void main(void)
 
 	set_sys_led_state(SYS_LED_SLOW);
 
-	if (machine_detected.isRTL8373)
-		rtl8373_init();
-	else
-		rtl8372_init();
+	rtl837x_init();
 	delay(1000);
 
 	check_and_flash_update_image();

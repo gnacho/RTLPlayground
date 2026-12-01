@@ -3,26 +3,19 @@
 
 __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
-	.n_sfp = 2,
-	/* Same 2M-PCB43-V1.1 board family as the KP-9000-6XH-X2 (see
-	 * machine/KP_9000_6XHML_X2.c), but the two SFP+ cages (physical ports 5 and
-	 * 6) are wired the other way round: physical 5 is on SDS1, physical 6 on
-	 * SDS0. Copper ports 1-4 match the KP-9000 layout. */
-	.log_to_phys_port = {0, 0, 0, 6, 1, 2, 3, 4, 5},
-	.phys_to_log_port = {4, 5, 6, 7, 8, 3, 0, 0, 0},
-	.is_sfp = {0, 0, 0, 2, 0, 0, 0, 0, 1},
-	// Left SFP cage (physical port 5) = SDS1
-	.sfp_port[0].pin_detect = GPIO30_ACL_BIT3_EN,
-	.sfp_port[0].pin_los = GPIO37,
-	.sfp_port[0].pin_tx_disable = GPIO_NA,
-	.sfp_port[0].sds = 1,
-	.sfp_port[0].i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
-	// Right SFP cage (physical port 6) = SDS0
-	.sfp_port[1].pin_detect = GPIO50_I2C_SCL2_UART1_TX,
-	.sfp_port[1].pin_los = GPIO10_LED10,
-	.sfp_port[1].pin_tx_disable = GPIO_NA,
-	.sfp_port[1].sds = 0,
-	.sfp_port[1].i2c = I2CBUS( GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1 ),
+	.log_to_phys_port = {NOP, NOP, NOP, 6, 1, 2, 3, 4, 5},
+	// Right SFP port
+	.sds_settings[0].usage = SDS_SFP,
+	.sds_settings[0].sds_settings_t.sfp.pin_detect = GPIO50_I2C_SCL2_UART1_TX,
+	.sds_settings[0].sds_settings_t.sfp.pin_los = GPIO10_LED10,
+	.sds_settings[0].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+	.sds_settings[0].sds_settings_t.sfp.i2c = I2CBUS( GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1 ),
+	// Left SFP port
+	.sds_settings[1].usage = SDS_SFP,
+	.sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO30_ACL_BIT3_EN,
+	.sds_settings[1].sds_settings_t.sfp.pin_los = GPIO37,
+	.sds_settings[1].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+	.sds_settings[1].sds_settings_t.sfp.i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
 	/* The board has a 3-hole reset button footprint, but it is unpopulated and
 	 * the case has no opening for it, so reset_pin stays GPIO_NA. GPIO54, the
 	 * reset pin on the KP-9000 layout, reads as permanently pressed here. */

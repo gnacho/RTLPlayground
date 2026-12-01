@@ -1,19 +1,23 @@
 #define MACHINE_CHIPSET RTL8372
 #include "machine_defs.h"
+#include "rtl837x_phy.h"
+
+__code const struct phy_settings_rtl8261be rtl8261be_settings = {
+	.serdes_hso_inv = false,
+	.serdes_hsi_inv = true,
+};
 
 __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
-	.n_sfp = 1,
-	.n_10g = 1,
-	.rtl8261_sds_inv = RTL8261_HSI_INV,	// as the ZX310S-4T2XT OEM firmware, not verified on this board
-	.log_to_phys_port = {0, 0, 0, 5, 1, 2, 3, 4, 6},
-	.phys_to_log_port = {4, 5, 6, 7, 3, 8, 0, 0, 0},
-	.is_sfp = {0, 0, 0, 0, 0, 0, 0, 0, 1},
-	.sfp_port[0].pin_detect = GPIO38,
-	.sfp_port[0].pin_los = GPIO_NA,
-	.sfp_port[0].pin_tx_disable = GPIO_NA,
-	.sfp_port[0].sds = 1,
-	.sfp_port[0].i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
+	.log_to_phys_port = {NOP, NOP, NOP, 5, 1, 2, 3, 4, 6},
+    // Left port
+    .sds_settings[0] = EPHY_RTL8261BE(PHY_ADDR_RTL8261BE_MAC3_DEFAULT, GPIO_NA, rtl8261be_settings),
+    // SFP port
+    .sds_settings[1].usage = SDS_SFP,
+    .sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO38,
+    .sds_settings[1].sds_settings_t.sfp.pin_los = GPIO_NA,
+    .sds_settings[1].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+    .sds_settings[1].sds_settings_t.sfp.i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
 	.reset_pin = GPIO48_I2C_SCL1,
 	.high_leds = { .mux =  LED_28_SYS, .enable = LED_27 | LED_28_SYS | LED_29 },
 	.led_mux_custom = 1,
@@ -24,19 +28,19 @@ __code const struct machine machine = {
 		     0x1a, 0x19, 0x1d, 0x1e, 0x1c, // 65f0
 		     0x1d, 0x20, 0x21 },
 	.port_led_set = { 0, 0, 0, 1, 0, 0, 0, 0, 1},
-	/* Ports 1-4: Orange: 2.5GBit, Green: 10/100/1000MBit
-	 * Port 5: Blue: 10GBit, Green: 10Mbit-5GBit
-	 * SFP-port: Blue: 10GBit, Green 100MBit-5GBit
-	 */
-	.led_sets = { { LEDS_2G5 | LEDS_LINK | LEDS_ACT,
+	.led_sets = {
+		{ /* RJ45: Orange */
+			LEDS_2G5 | LEDS_LINK | LEDS_ACT,
+			/* Green */
 			LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT,
 			LEDS_DUPLEX,
-			LEDS_2G5 | LEDS_LINK | LEDS_ACT },
-		      {
+			LEDS_2G5 | LEDS_LINK | LEDS_ACT
+		}, { /* RJ45 + SFP: Green */
 			LEDS_2G5 | LEDS_1G | LEDS_100M | LEDS_LINK | LEDS_ACT | LEDS_5G,
+			/* Blue */
 			LEDS_LINK | LEDS_ACT | LEDS_10G,
 			LEDS_2G5 | LEDS_LINK,
 			LEDS_COL | LEDS_DUPLEX
-		      }
-		    },
+		}
+	},
 };

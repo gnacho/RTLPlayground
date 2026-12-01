@@ -88,10 +88,9 @@ void rtl8224_phy_enable(void) __banked
 }
 
 
-void phy_config_8261(uint8_t phy, uint8_t sds) __banked
+void phy_config_8261(uint8_t phy) __banked
 {
 	print_string("phy_config_8261: phy "); print_byte(phy);
-	print_string(" sds "); print_byte(sds); write_char('\n');
 	phy_write(phy, PHY_MMD30, 0x141, 0x80aa);  // P000008.1e000141:80aa P000008.1e000143:8c07 p031e.0143:0c07
 	phy_write(phy, PHY_MMD30, 0x143, 0x8c07);
 	phy_read(phy, PHY_MMD30, 0x143);
@@ -134,11 +133,18 @@ void phy_config_8261(uint8_t phy, uint8_t sds) __banked
 	phy_write(phy, PHY_MMD30, 0x00c2, 0x880d); // p031e.00c2:880d P000008.1e0000c2:880d
 	phy_write(phy, PHY_MMD30, 0x03f1, 0x0072); // p031e.03f1:0072 P000008.1e0003f1:0072
 	phy_write(phy, PHY_MMD30, 0x02a2, 0x0010); // p031e.02a2:0010 P000008.1e0002a2:0010
-	phy_modify(phy, PHY_MMD30, PHY_MMD30_SDS_GLOBAL_CFG, RTL8261_HSO_INV | RTL8261_HSI_INV, machine.rtl8261_sds_inv); // per board, ZX310S: P000008.1e0000c1:0167
 
-	sds_write_v(sds, 0x21, 0x00, 0x4096); // Q002100:4906
-	sds_write_v(sds, 0x36, 0x05, 0x4000); // Q003605:4000
-	sds_write_v(sds, 0x1f, 0x02, 0x001f); // Q001f02:001f
+	// Apply Serdes settings
+	uint8_t sds = phy == MAC_SDS1;
+	__code const struct phy_settings_rtl8261be * setting = (__code const struct phy_settings_rtl8261be *)machine.sds_settings[sds].sds_settings_t.ephy.settings;
+	if (setting) {
+		uint8_t rtl8261_sds_inv = 0x00;
+		if (setting->serdes_hso_inv)
+			rtl8261_sds_inv |= RTL8261_HSO_INV;
+		if (setting->serdes_hsi_inv)
+			rtl8261_sds_inv |= RTL8261_HSI_INV;
+		phy_modify(phy, PHY_MMD30, PHY_MMD30_SDS_GLOBAL_CFG, RTL8261_HSO_INV | RTL8261_HSI_INV, rtl8261_sds_inv);
+	}
 
 	phy_read(phy, 0x01, 0x0000);
 	print_phy_data(); // p0301.0000:2040
@@ -146,13 +152,7 @@ void phy_config_8261(uint8_t phy, uint8_t sds) __banked
 	phy_write(phy, 0x01, 0x0000, 0x2040);  // P000008.01000000:2040
 	delay(20);
 
-	sds_write_v(sds, 0, 0, 0x1603); // Q000000:1603
-	delay(20);
-	sds_write_v(sds, 0, 0, 0x1601); // Q000000:1601
-	delay(20);
-	sds_write_v(sds, 0, 0, 0x1603); //Q000000:1603
-	delay(20);
-	// r6330:00005555 R6330-00005555 r7b20:000003ed R7b20-000003ed
+	// // r6330:00005555 R6330-00005555 r7b20:000003ed R7b20-000003ed
 	print_string("\r\nphy_config_8261 done\n");
 }
 
@@ -161,6 +161,20 @@ void phy_config(uint8_t phy) __banked
 {
 	print_string("\r\nphy_config: ");
 	write_char('0' + phy);
+	print_string(", PHY_ID: 0x");
+	phy_read(phy, PHY_MMD_AN, 02);
+	print_byte(SFR_DATA_8);
+	print_byte(SFR_DATA_0);
+	phy_read(phy, PHY_MMD_AN, 03);
+	print_byte(SFR_DATA_8);
+	print_byte(SFR_DATA_0);
+
+	// TODO: Why this is needed, without this reset the led is blinking fast and not real-link
+	// Only needed called once.
+	// Reset SERDES register
+	phy_write(phy, PHY_MMD30, 0x758b, 0x0001);
+	delay(20);
+	phy_write(phy, PHY_MMD30, 0x758b, 0x0005);
 
 	delay(20);
 	// PHY configuration: External 8221B?
@@ -279,10 +293,11 @@ void phy_set_speed(void) __banked
 
 	print_string("Setting port "); print_phys_port(phy_settings.port);
 	phy_settings.is10g_port = 0;
-	if (machine.n_10g && phy_settings.port == 3)
-		phy_settings.is10g_port = 1;
-	if (machine.n_10g == 2 && phy_settings.port == 8)
-		phy_settings.is10g_port = 1;
+	int8_t sds = port_to_sds(phy_settings.port);
+	if (sds >= 0 &&
+		machine.sds_settings[sds].usage == SDS_EPHY &&
+		get_phy_max_speed(machine.sds_settings[sds].sds_settings_t.ephy.type) == PHY_SPEED_10G)
+			phy_settings.is10g_port = 1;
 	if (phy_settings.speed == PHY_OFF) {
 		print_string(" to disabled");
 	} else {
@@ -674,4 +689,20 @@ void rtl8224_sds_write(uint16_t sds_cmd, __xdata uint16_t value) __banked
 	do {
 		rtl8224_read_reg_u16(RTL837X_SDS_INDACS_CMD);
 	} while (SFR_DATA_8 & 0x80);
+}
+
+// Return the max PHY speed.
+uint8_t get_phy_max_speed(enum phy_type phytype) __banked
+{
+	switch(phytype) {
+		case RTL8224:
+		case RTL8221B:
+			return PHY_SPEED_2G5;
+			break;
+		case RTL8261BE:
+			return PHY_SPEED_10G;
+			break;
+	}
+
+	return PHY_SPEED_2G5;
 }

@@ -1,35 +1,21 @@
 #define MACHINE_CHIPSET RTL8372
 #include "machine_defs.h"
 
-/*
- * Xiaomi SW-106T-A on PCB MD09HT V30 (RTL8372N, 4 x 2.5G RJ45 + 2 x SFP+).
- * Copper PHYs need MDI pair polarity 0x03 on 0xa90 (see .mdi_cfg); with the
- * reset default physical ports 1 and 2 never link.
- *
- * Physical RJ45 1-4 map to logical 4-7; the left SFP+ cage is logical 8
- * (SDS1, detect GPIO38) and the right one logical 3 (SDS0, detect GPIO37).
- */
-
 __code const struct machine machine = {
     MACHINE_COMMON_SETTING,
-    .n_sfp = 2,
-    .log_to_phys_port = {0, 0, 0, 6, 1, 2, 3, 4, 5},
-    .phys_to_log_port = {4, 5, 6, 7, 8, 3, 0, 0, 0},
-    .is_sfp = {0, 0, 0, 2, 0, 0, 0, 0, 1},
-
-    // SFP port on SDS0 / logical port 3
-    .sfp_port[0].pin_detect = GPIO38,
-    .sfp_port[0].pin_los = GPIO_NA,
-    .sfp_port[0].pin_tx_disable = GPIO_NA,
-    .sfp_port[0].sds = 1,
-    .sfp_port[0].i2c = I2CBUS(GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1),
-
-    .sfp_port[1].pin_detect = GPIO37,
-    .sfp_port[1].pin_los = GPIO_NA,
-    .sfp_port[1].pin_tx_disable = GPIO_NA,
-    .sfp_port[1].sds = 0,
-    .sfp_port[1].i2c = I2CBUS(GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1),
-
+	.log_to_phys_port = {NOP, NOP, NOP, 6, 1, 2, 3, 4, 5},
+	// Right SFP port
+	.sds_settings[0].usage = SDS_SFP,
+	.sds_settings[0].sds_settings_t.sfp.pin_detect = GPIO37,
+	.sds_settings[0].sds_settings_t.sfp.pin_los = GPIO_NA,
+	.sds_settings[0].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+	.sds_settings[0].sds_settings_t.sfp.i2c = I2CBUS( GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1 ),
+	// Left SFP port
+	.sds_settings[1].usage = SDS_SFP,
+	.sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO38,
+	.sds_settings[1].sds_settings_t.sfp.pin_los = GPIO_NA,
+	.sds_settings[1].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+	.sds_settings[1].sds_settings_t.sfp.i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
     .reset_pin = GPIO_NA,
     .flash_sio = 0,
 	.mdi_cfg = MDI_CFG(MDI_SWAPPED, MDI_SWAPPED, MDI_STRAIGHT, MDI_STRAIGHT),
@@ -37,30 +23,24 @@ __code const struct machine machine = {
     .port_led_set = { 0, 0, 0, 3, 2, 2, 0, 0, 3 },
     .mac_flash_offset = 0,
     .led_sets = {
-        { /* RJ45 ports 3-4 (normal wiring) */
-            /* Amber LED: 10M/100M/1G link and activity */
+        { /* RJ45 ports 3-4 (normal wiring): Amber */
             LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT,
-            /* Green LED: 2.5G link and activity */
+            /* Green */
             LEDS_2G5 | LEDS_LINK | LEDS_ACT,
             0,
             0
-        },
-        { /* unused */
+        }, {
             0,
             0,
             0,
             0
-        },
-        { /* RJ45 ports 1-2 (reversed wiring) */
-            /* Green LED: 2.5G link and activity */
+        }, { /* RJ45 ports 1-2 (reversed wiring): Green */
             LEDS_2G5 | LEDS_LINK | LEDS_ACT,
-            /* Amber LED: 10M/100M/1G link and activity */
+            /* Amber */
             LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT,
             0,
             0
-        },
-        { /* SFP+ cages 5-6: one white LED per cage, it looks slightly blue */
-            /* That single LED carries link and activity at any speed */
+        }, { /* SFP PORT: SINGLE BLUE LED */
             LEDS_10M | LEDS_100M | LEDS_1G | LEDS_2G5 | LEDS_10G | LEDS_LINK | LEDS_ACT,
             0,
             0,
