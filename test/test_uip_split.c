@@ -11,12 +11,15 @@
 #define TCPH (&uip_buf[UIP_LLH_LEN + 20])
 #define DATA (&uip_buf[UIP_LLH_LEN + 40])
 #define ETHTYPE (&uip_buf[RTL_FRAME_DESC_SIZE + 12])
+#define MACS (&uip_buf[RTL_FRAME_DESC_SIZE])
 #define MAXF 4
 
 uint8_t uip_buf[UIP_CONF_BUFFER_ALLOC_SIZE];
 uint16_t uip_len;
 uint8_t uip_acc32[4];
 
+static const uint8_t macs[12] = { 0x02, 0x00, 0x00, 0x00, 0x00, 0x0d, 0x02, 0x00, 0x00, 0x00, 0x00, 0x05 };
+static uint16_t mgmt_vlan;
 static int arp_miss;
 static int nframes;
 static struct {
@@ -24,6 +27,7 @@ static struct {
 	uint32_t seq;
 	uint8_t flags;
 	uint16_t dlen;
+	uint8_t macs[12];
 	uint8_t data[1600];
 } f[MAXF];
 static int fails;
@@ -44,6 +48,7 @@ void uip_arp_out(void)
 		uip_len = 42;
 		return;
 	}
+	memcpy(MACS, macs, sizeof(macs));
 	ETHTYPE[0] = 0x08; ETHTYPE[1] = 0x00;
 	uip_len += 14;
 }
@@ -57,8 +62,15 @@ void tcpip_output(void)
 	f[nframes].seq = (uint32_t)TCPH[4] << 24 | (uint32_t)TCPH[5] << 16 | (uint32_t)TCPH[6] << 8 | TCPH[7];
 	f[nframes].flags = TCPH[13];
 	f[nframes].dlen = f[nframes].iplen > 40 ? f[nframes].iplen - 40 : 0;
+	memcpy(f[nframes].macs, MACS, sizeof(macs));
 	memcpy(f[nframes].data, DATA, f[nframes].dlen);
 	nframes++;
+	if (mgmt_vlan) {
+		for (int i = 0; i < RTL_FRAME_DESC_SIZE - 4 + 12; i++)
+			uip_buf[i] = uip_buf[i + 4];
+		uip_buf[20] = 0x81; uip_buf[21] = 0x00;
+		uip_buf[22] = mgmt_vlan >> 8; uip_buf[23] = mgmt_vlan;
+	}
 }
 
 static uint8_t pat(uint16_t i) { return (uint8_t)(i * 7 + (i >> 8) * 3 + 1); }
@@ -133,6 +145,14 @@ int main(void)
 	uip_split_output();
 	arp_miss = 0;
 	CHECK(nframes == 1 && f[0].len == 42, "an ARP request in place of the first half is the only frame");
+
+	build(UIP_PROTO_TCP, 5, 1000, 1);
+	mgmt_vlan = 10;
+	uip_split_output();
+	mgmt_vlan = 0;
+	CHECK(nframes == 2 && !memcmp(f[0].macs, macs, sizeof(macs)) && !memcmp(f[1].macs, macs, sizeof(macs)),
+	      "the second half gets its MAC addresses back after a management VLAN tag moved them");
+	CHECK(f[1].len == 554 && joined(1000), "and leaves with its own length and data");
 
 	printf(fails ? "\n%d FAILED\n" : "\nALL PASS\n", fails);
 	return fails != 0;
