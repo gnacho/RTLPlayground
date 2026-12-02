@@ -1170,7 +1170,6 @@ void check_links(void)
 			} else {
 				new = linkbits_p89;
 				old = linkbits_last_p89;
-				linkbits_last_p89 = linkbits_p89;
 			}
 			if (port & 1) {
 				new = (new << 4) | (new >> 4);
@@ -1205,6 +1204,7 @@ void check_links(void)
 			}
 		}
 		cpy_4(linkbits_last, sfr_data);
+		linkbits_last_p89 = linkbits_p89;
 
 		for (uint8_t sds = 0; sds < 2; sds++) {
 			if (change_sds[sds] != SDS_OFF)
