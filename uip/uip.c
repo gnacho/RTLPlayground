@@ -179,6 +179,8 @@ __xdata struct uip_udp_conn uip_udp_conns[UIP_UDP_CONNS];
 __xdata static u8_t uip_idle_prescale;
 __xdata static u8_t uip_idle_age;
 #endif /* UIP_IDLE_TIMEOUT */
+__xdata static u8_t uip_rto_prescale;
+__xdata static u8_t uip_rto_age;
 
 __xdata static u16_t ipid;           /* Ths ipid variable is an increasing
 				number that is used for the IP ID
@@ -776,6 +778,13 @@ uip_process(u8_t flag) __banked
       fragdrop_count = 0;
     }
 #endif /* UIP_LOGGING == 1 */
+    if(uip_connr == uip_conns) {
+      uip_rto_age = 0;
+      if(++uip_rto_prescale >= UIP_RTO_PERIODS) {
+	uip_rto_prescale = 0;
+	uip_rto_age = 1;
+      }
+    }
 #if UIP_IDLE_TIMEOUT
     if(uip_connr == uip_conns) {
       uip_idle_age = 0;
@@ -832,7 +841,7 @@ uip_process(u8_t flag) __banked
       }
 #endif /* UIP_IDLE_TIMEOUT */
       if(uip_outstanding(uip_connr)) {
-	if(uip_connr->timer-- == 0) {
+	if(uip_rto_age && uip_connr->timer-- == 0) {
 	  if(uip_connr->nrtx == UIP_MAXRTX ||
 	     ((uip_connr->tcpstateflags == UIP_SYN_SENT ||
 	       uip_connr->tcpstateflags == UIP_SYN_RCVD) &&
