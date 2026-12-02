@@ -253,18 +253,6 @@ void phy_config(uint8_t phy) __banked
 }
 
 
-static bool rtl8224_wait_ready(void)
-{
-	do {
-		rtl8224_read_reg_u16(RTL837X_REG_CHIP_ID + 1);
-		if (SFR_DATA_U16 == 0x8224)
-			return true;
-	} while (!timer_expired(&rtl8224_release));
-	print_string("\r\nRTL8224 not responding\r\n");
-
-	return false;
-}
-
 void phy_config_8224(void) __banked
 {
 	uint16_t pval;
@@ -272,11 +260,23 @@ void phy_config_8224(void) __banked
 
 	print_string("\r\nphy_config_8224 called\r\nRTL8224 ID: ");
 
-	if (!rtl8224_wait_ready())
-		return;
-
-	// Print RTL8224 chip id
-	// rtl8224_wait_ready() already readsout the first part.
+	// Tries to access the PHY after a hardware reset and readout the PHYID.
+	// PHY should be accessible within the reset-time-window.
+	// Errors out when time-window passed, or PHYID is wrong after the time-window.
+	while(1) {
+		rtl8224_read_reg_u16(RTL837X_REG_CHIP_ID + 1);
+		if (SFR_DATA_U16 == 0x8224)
+			break;
+		if (timer_expired(&rtl8224_release)) {
+			if (SFR_DATA_U16 == 0xFFFF) {
+				print_string("\r\nRTL8224 not responding\r\n");
+			} else {
+				print_short(SFR_DATA_U16);
+				print_string("\r\nInvalid RTL8224 PHY ID!\r\n");
+			}
+			return;
+		}
+	}
 	print_short(SFR_DATA_U16);
 	rtl8224_read_reg_u16(RTL837X_REG_CHIP_ID);
 	print_byte(SFR_DATA_U16 >> 8);
