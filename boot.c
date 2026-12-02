@@ -21,7 +21,6 @@
 extern __code const struct machine machine;
 extern __xdata struct machine_runtime machine_detected;
 extern __xdata uint8_t sfr_data[4];
-#define RTL8224_RELEASE_TICKS (SYS_TICK_HZ * 5 / 2)
 #define BOOT_HOLD_MIN_TICKS (10 * SYS_TICK_HZ)
 #define BOOT_HOLD_MAX_TICKS (30 * SYS_TICK_HZ)
 #define BOOT_BLINK_TICKS (SYS_TICK_HZ / 10)
@@ -85,19 +84,6 @@ void early_boot_handle_button(void) __banked
 		flash_default_config();
 		delay(3UL * SYS_TICK_HZ);
 	}
-}
-
-
-void rtl8224_enable(void) __banked
-{
-	// Set Pin 4 low
-	reg_bit_clear(RTL837X_REG_GPIO_32_63_OUTPUT, 4);
-	// Configure Pin as output
-	reg_bit_set(RTL837X_REG_GPIO_32_63_DIRECTION, 4);
-	delay(4);
-	// Set pin 4 high
-	reg_bit_set(RTL837X_REG_GPIO_32_63_OUTPUT, 4);
-	timer_set(&rtl8224_release, RTL8224_RELEASE_TICKS);
 }
 
 

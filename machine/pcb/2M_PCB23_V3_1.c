@@ -5,7 +5,7 @@
 __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
 	.log_to_phys_port = {1, 2, 3, 4, 5, 6, 7, 8, 9},
-	.sds_settings[0] = EPHY_RTL8224(GPIO_NA),
+	.sds_settings[0] = EPHY_RTL8224(GPIO30_ACL_BIT3_EN),
 	// SFP-PORT
 	.sds_settings[1].usage = SDS_SFP,
 	.sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO38,

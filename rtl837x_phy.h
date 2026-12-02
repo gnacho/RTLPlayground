@@ -26,10 +26,11 @@ struct phy_settings_rtl8261be {
 
 extern __xdata struct phy_settings phy_settings;
 
+#define RTL8224_RELEASE_TICKS (SYS_TICK_HZ * 5 / 2)
+
 void rtl8224_phy_enable(void) __banked;
 void phy_config(uint8_t phy) __banked;
 void phy_config_8224(void) __banked;
-void rtl8224_wait_ready(void) __banked;
 void phy_set_speed(void) __banked;
 void phy_set_duplex(void) __banked;
 void phy_show(uint8_t port) __banked;
@@ -39,6 +40,7 @@ void rtl8224_write_reg_u16(uint16_t reg, uint16_t val) __banked;
 void rtl8224_sds_write(uint16_t sds_cmd, __xdata uint16_t val) __banked;
 void phy_config_8261(uint8_t phy) __banked;
 uint8_t get_phy_max_speed(enum phy_type phytype) __banked;
+void hardware_reset_external_phys(void) __banked;
 
 #define	RTL8224_SDS_WRITE(sds_id, page, reg, v) do { \
 	uint16_t _sdscmd = (uint16_t)(sds_id & 0x01) | (1 << 14) | (1 << 15); \

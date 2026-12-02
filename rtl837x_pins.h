@@ -1,6 +1,7 @@
 #ifndef _RTL837X_PINS_H_
 #define _RTL837X_PINS_H_
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define GPIO0_LED0                0
@@ -71,18 +72,9 @@
 /* Not available GPIO */
 #define GPIO_NA                   0xFF
 
-/*
- * Setup a GPIO pin as input
- * pin: GPIO pin number 0-63
- */
 void gpio_input_setup(uint8_t pin) __banked;
-
-/*
- * Setup a GPIO pin as output
- * pin: GPIO pin number 0-63
- * initial_val: 1 for bit set in RTL837X_REG_GPIO_xx_OUTPUT, 0 for bit not set
- */
-void gpio_output_setup(uint8_t pin, __xdata uint8_t initial_val) __banked;
+void gpio_output_setup(uint8_t pin, __xdata bool initial_val) __banked;
+void gpio_output(uint8_t pin, __xdata bool initial_val) __banked;
 
 /* Values for the mode argument of set_gpio_pull_updown() */
 #define GPIO_PULL_NONE 0
