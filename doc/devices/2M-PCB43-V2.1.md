@@ -3,7 +3,20 @@
 Following is documentation for switches marked as `KP-9000-6XH-X2` or
 `KP-9000-6XHML-X2`.
 
-Using SPI clamp in-board is the only method for initial installation.
+### Installation
+
+Managed units (`KP-9000-6XHML-X2`, Mokerlink 2G040210GSM) can be installed from
+the stock web interface. Open the firmware upgrade page, upload the installer
+image built by `installer/` (`installer/output/rtlplayground_oem_upgrade.bin`)
+and let the switch reboot. This was verified on a `KP-9000-6XHML-X2` with the
+2M-PCB43-V2.1 board running stock firmware V100.9.5.
+
+The stock firmware has no option to download its own image, so dump the flash
+with the SPI clamp before installing: that dump is the only way back to the
+vendor firmware.
+
+The SPI clamp in-board is still required for the unmanaged variants and to
+recover a switch that no longer boots.
 
 ### Label specifications
 
@@ -37,6 +50,11 @@ new builds should prefer the explicit PCB-revision targets.
 - SFP port with 10G modules 
 - LEDs
 - untested due to missing Hardware: SFP+ ports equipped with 1G or 2.5G SFPs.
+
+Verified on a `KP-9000-6XHML-X2` with the 2M-PCB43-V2.1 board (December 2026):
+installation from the stock web interface, every RJ45 port negotiating 2.5G
+with autonegotiation enabled, and traffic and address learning confirmed on the
+ports that were exercised.
 
 ### Hardware overview: 2M-PCB43-V2.1
 
