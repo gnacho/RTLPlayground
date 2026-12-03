@@ -506,7 +506,7 @@ void sds_pcs_config(uint8_t sds, __xdata enum sds_modes interface, __xdata bool 
 	if (sds == 0) {
 		// SDD0: 1f << 0
 		sfr_data[3] &= ~(0x1f << 0);
-		sfr_data[3] |= (interface << 0);
+		sfr_data[3] |= (interface == SDS_OFF ? SDS_SGMII : interface) << 0;
 	} else {
 		// SDS1: 1f << 5
 		sfr_data[3] &= ~(0x1f << 5);
