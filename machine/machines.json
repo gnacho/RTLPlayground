@@ -373,5 +373,15 @@
     "machine": "ZX-SWTG024AS",
     "friendly_name": "ZX-SWTG024AS",
     "pcb": "PCB_SWTG024AS_V1_0_16584"
+  },
+  {
+    "machine": "SODOLA_SL902_SWTGW218AS",
+    "friendly_name": "Sodola SL902-SWTGW218AS",
+    "pcb": "PCB_SWTG018AS_V2_1_0_19030"
+  },
+  {
+    "machine": "SODOLA_SL902_SWTG018AS",
+    "friendly_name": "Sodola SL902-SWTG018AS",
+    "pcb": "PCB_SWTG018AS_V2_1_0_19030"
   }
 ]

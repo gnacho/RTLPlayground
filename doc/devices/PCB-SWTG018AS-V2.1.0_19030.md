@@ -9,6 +9,8 @@ Original software is running UART on 57600 baud rate.
 | Brand | Type | Managed | PCB | Flash | Chip RTL |
 |---|---|---|---|---|---|
 | XikeStor | SKS3200-8E1X | Yes | PCB-SWTG018AS-V2.1.0\_19030 | 2MB (25Q16JVSIQ) | RTL8373N + RTL8224N|
+| Sodola | SL902-SWTGW218AS | Yes | PCB-SWTG018AS-V2.1.0\_19030 | 2MB (W25Q16JV) | RTL8373N + RTL8224N|
+| Sodola | SL902-SWTG018AS | No | PCB-SWTG018AS-V2.1.0\_19030 | 512KB (P25D40SH) | RTL8373N + RTL8224N|
 
 
 ### Machine target
@@ -16,6 +18,8 @@ Original software is running UART on 57600 baud rate.
 | Device | Machine target |
 | --- | --- |
 | XikeStor SKS3200-8E1X | `MACHINE=XIKESTOR_SKS3200_8E1X` |
+| Sodola SL902-SWTGW218AS | `MACHINE=SODOLA_SL902_SWTGW218AS` |
+| Sodola SL902-SWTG018AS | `MACHINE=SODOLA_SL902_SWTG018AS` |
 
 
 ### What works
