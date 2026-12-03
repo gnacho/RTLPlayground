@@ -50,6 +50,7 @@
     boards without 10G ports both SerDes stayed off, and with SDS 0 off `RTL837X_REG_SEC_COUNTER`
     does not hold a written value: NTP never retried after a failed first attempt at boot and
     froze the clock after a sync.
+  - Uptime stayed 0 with an empty SFP slot on SDS 0: SDS 0 now stays in SGMII instead of off.
 
 - Web UI
   - Firefox no longer fills a saved login into the new admin password fields. It also put the
