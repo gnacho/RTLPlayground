@@ -3665,7 +3665,22 @@ function rangeStr(list) {
     return parts.join(", ");
 }
 
+var vlanRun = null, vlanNext = null;
+
 function vlanRefresh() {
+    if (!vlanRun)
+        return vlanRun = vlanFill().finally(function() {
+            vlanRun = null;
+        });
+    if (!vlanNext)
+        vlanNext = vlanRun.catch(function() {}).then(function() {
+            vlanNext = null;
+            return vlanRefresh();
+        });
+    return vlanNext;
+}
+
+function vlanFill() {
     var tb = $("vtable").tBodies[0];
     tb.style = "cursor:pointer;"
     return getJSON("/vlanlist.json").then(function(d) {
