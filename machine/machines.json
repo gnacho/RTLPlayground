@@ -383,5 +383,10 @@
     "machine": "SODOLA_SL902_SWTG018AS",
     "friendly_name": "Sodola SL902-SWTG018AS",
     "pcb": "PCB_SWTG018AS_V2_1_0_19030"
+  },
+  {
+    "machine": "TP_LINK_TL_SG108S_M2",
+    "friendly_name": "TP-Link TL-SG108S-M2",
+    "pcb": "2000000873"
   }
 ]
