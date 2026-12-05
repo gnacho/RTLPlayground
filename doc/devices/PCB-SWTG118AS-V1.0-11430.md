@@ -5,6 +5,7 @@
 | Brand | Type | Managed | PCB | Flash | Chip RTL |
 | --- | --- | --- | --- | --- | --- |
 | DOTX | DX-1009N | No | PCB-SWTG118AS-V1.0-11430 | W25Q40 (512 KiB) | RTL8373 |
+| Horaco | LG-SWTG018AS / HC-ST0910G | No | PCB-SWTG118AS-V1.0-11430 | W25Q40 (512 KiB) | RTL8373 |
 
 ### Label specifications
 
