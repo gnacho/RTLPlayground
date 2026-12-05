@@ -20,6 +20,11 @@
     "pcb": "PCB_SWTG118AS_V1_0_11430"
   },
   {
+    "machine": "FOXNEO_FNS_1200",
+    "friendly_name": "FOXNEO FNS-1200",
+    "pcb": "PCB_K0402W_V3_0"
+  },
+  {
     "machine": "FOXNEO_FNS_1200P",
     "friendly_name": "FOXNEO FNS-1200P",
     "pcb": "PCB_K0402W_U13_V2_0"

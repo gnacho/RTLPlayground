@@ -9,6 +9,17 @@ of the device just above the big label, might be covered by a QC sticker.
 
 ### Brands
 
+* FOXNEO FNS-1200 (non-PoE; different PCB from the FNS-1200P)
+
+  On the tested FNS-1200, the front-panel selector in the **VLAN** position
+  boots RTLPlayground when it is installed on that side. In the other position,
+  the switch continued forwarding traffic and the RTLPlayground web UI was
+  unavailable.
+
+  <img src="photos/PCB-K0402W-V3.0/FOXNEO_FNS-1200_label.jpg" width="400" />
+
+  <img src="photos/PCB-K0402W-V3.0/FOXNEO_FNS-1200_flash.jpg" width="400" />
+
 * Hisource Hi-K0402WS
 
 <img src="photos/PCB-K0402W-V3.0/HiSource_HI-K0402WS.jpg" width="300" />
