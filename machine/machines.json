@@ -345,6 +345,11 @@
     "pcb": "MD09HT_V30"
   },
   {
+    "machine": "XIKESTOR_SKS3200_4E2X",
+    "friendly_name": "XikeStor SKS3200-4E2X",
+    "pcb": "PCB_SWTG024AS_V2_1_0_19023"
+  },
+  {
     "machine": "XIKESTOR_SKS3200M_8GPY1XF",
     "friendly_name": "XikeStor SKS3200M-8GPY1XF",
     "pcb": "PCB_SWTG118AS_V2_1_17462"
