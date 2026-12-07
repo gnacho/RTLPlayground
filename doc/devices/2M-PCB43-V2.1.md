@@ -3,7 +3,11 @@
 Following is documentation for switches marked as `KP-9000-6XH-X2` or
 `KP-9000-6XHML-X2`.
 
-Using SPI clamp in-board is the only method for initial installation.
+Managed units (`KP-9000-6XHML-X2`, Mokerlink 2G040210GSM) can be installed from
+the stock web interface, see
+[installation through the Web interface](../../README.md#4-installation-through-the-web-interface-software-way).
+Unmanaged units need the SPI clamp, see
+[flashing the ROM directly](../../README.md#5-flashing-the-rom-directly-hardware-way-but-also-only-way-to-rescue).
 
 ### Label specifications
 
@@ -37,6 +41,11 @@ new builds should prefer the explicit PCB-revision targets.
 - SFP port with 10G modules 
 - LEDs
 - untested due to missing Hardware: SFP+ ports equipped with 1G or 2.5G SFPs.
+
+Tested on a managed `KP-9000-6XHML-X2` with the 2M-PCB43-V2.1 board (December
+2026): installation from the stock web interface (firmware V100.9.5) using the
+installer image, and the uplink port negotiating 2.5G with autonegotiation
+enabled after the install.
 
 ### Hardware overview: 2M-PCB43-V2.1
 

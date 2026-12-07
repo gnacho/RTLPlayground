@@ -257,6 +257,10 @@ Go to "Firmware update" tab, select the correct file.
 > Check one more time that your device matches the machine type before flashing.
 > Be sure you have a backup of the original firmware before diving in RTLPlayground.
 
+Many stock firmwares offer no way to download their own image. If yours does
+not and the vendor does not publish one, the only backup is a dump taken with
+an SPI clamp before installing (see 5).
+
 Finally, push the Upload File Button and you're done !
 
 
