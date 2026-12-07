@@ -2,7 +2,8 @@
 
 Following is documentation for unmanaged switch marked as `Hi-K0801WS`.
 
-Using SPI clamp in-board is the only method for initial installation.
+Installation requires the SPI clamp, see
+[flashing the ROM directly](../../README.md#5-flashing-the-rom-directly-hardware-way-but-also-only-way-to-rescue).
 
 ### Label specifications
 

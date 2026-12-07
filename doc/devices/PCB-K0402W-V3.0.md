@@ -40,7 +40,8 @@ of the device just above the big label, might be covered by a QC sticker.
 
 ### Programming
 
-Using SPI clamp in-board is the only method for initial installation.
+Installation requires the SPI clamp, see
+[flashing the ROM directly](../../README.md#5-flashing-the-rom-directly-hardware-way-but-also-only-way-to-rescue).
 
 The board has two flash chips `BY25Q16BS` with 16M-bit size. The front switch, switches between the two flash chips.
 These can be programed independently by using said switch - so it is e.g. possible to run the original and new firmware in parallel.
