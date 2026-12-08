@@ -48,25 +48,14 @@ void static sds_init(void)
 	phy_write_mask(0x1, PHY_MMD30, 0xd, pval);
 
 	if (machine_detected.isN) {
-		uint16_t pval;
-
 		print_string("  N-settings");
-		// Serdes 0 RX PN swap for 64B/66B
-		sds_read(1, 6, 2);
-		pval = SFR_DATA_U16;
-		sds_write_v(1, 6, 2, pval | 0x2000);
-
-		// Serdes 1 RX PN swap for 8B/10B
-		sds_read(1, 0, 0);
-		pval = SFR_DATA_U16;
-		sds_write_v(1, 0, 0, pval | 0x200);
-
-		// Serdes 0 RX PN swap for 64B/66B
-		sds_read(0, 6, 2);
-		pval = SFR_DATA_U16;
-		sds_write_v(0, 6, 2, pval | 0x2000);
-
 		for (uint8_t sds = 0; sds < 2; sds++) {
+			// Serdes: RX PN swap for 8B/10B
+			sds_modify(sds, 0, 0, 0x0000, 0x200);
+
+			// Serdes: RX PN swap for 64B/66B
+			sds_modify(sds, 6, 2, 0x0000, 0x2000);
+
 			enum sds_type usage = machine.sds_settings[sds].usage;
 			if (usage == SDS_EPHY) {
 				switch (machine.sds_settings[sds].sds_settings_t.ephy.type) {
