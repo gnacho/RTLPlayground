@@ -11,7 +11,8 @@ However, there are several differences:
 - Like earlier versions of the K0402W(S) board, there is no UART
 
 All ports and LEDs are supported.
-Installation is possible using a flash programmer.
+Installation requires the SPI clamp, see
+[flashing the ROM directly](../../README.md#5-flashing-the-rom-directly-hardware-way-but-also-only-way-to-rescue).
 The BoyaMicro 25Q16BSSIG flash chip is supported by flashprog with chip name "B.25D16AS/BY25Q16BS/BY25Q16ES".
 
 ## PCB pictures

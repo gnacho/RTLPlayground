@@ -17,7 +17,8 @@ The original software runs the UART at a baud rate depending on the switch type:
 - **Unmanaged switch**: 9600 baud
 - **Managed switch**: 57600 baud
 
-Using a SOIC clamp in-board is the only method for initial installation.
+Installation requires the SPI clamp, see
+[flashing the ROM directly](../../README.md#5-flashing-the-rom-directly-hardware-way-but-also-only-way-to-rescue).
 
 The board has a single flash populated at `U4` or `U2`. A 2MB flash on `U4` and a 512KB flash on `U2` have been reported.
 
