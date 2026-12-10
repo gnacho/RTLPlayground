@@ -39,6 +39,10 @@ The device is fully supported:
 - The SFP+ port supports 1G, 2.5G and 10G modules 
 - LEDs work with the same indiciations as the OEM firmware
 
+Tested on a managed `YuLinca 2G09110GSMN` (2 MB flash, OEM firmware V200.1.8,
+December 2026): installation from the stock web interface with the installer
+image, the uplink port negotiating 2.5G, and the DHCP client and LLDP working.
+
 ### PCB overview
 
 **Board markings**
