@@ -7,6 +7,7 @@
 | Horaco  | HC-SWTG218AS  | Yes   | PCB-SWTG018AS-A V2.0.1_19649 | 2MB  | 8373N + 8224N |
 | GoodTop | GT-ST018M        | Yes   | PCB-SWTG018AS-A V2.0.1_19649 | 2MB             | 8373N + 8224N |
 | MokerLink | 2G08110GSN     | No    | PCB-SWTG018AS-A V2.0.1_19649 | 512KB(25Q40)    | 8373N + 8224N |
+| YuLinca | 2G09110GSMN     | Yes   | PCB-SWTG018AS-A V2.0.1_19649 | 2MB(25Q16JV)    | 8373N + 8224N |
 
 
 The following is a documentation for the board marked as `PCB-SWTG018AS-A V2.0.1_19649`.
@@ -37,6 +38,11 @@ The device is fully supported:
 - All 8 2.5GBASE-T RJ45 ports work at 10/100/1000/2500 Mbps
 - The SFP+ port supports 1G, 2.5G and 10G modules 
 - LEDs work with the same indiciations as the OEM firmware
+
+Tested on a managed `YuLinca 2G09110GSMN` (2 MB flash, OEM firmware V200.1.8,
+December 2026): installation from the stock web interface with the installer
+image, all eight RJ45 ports negotiating 2.5G, and the DHCP client and LLDP
+working. SFP modules were not tested, no module was available.
 
 ### PCB overview
 
