@@ -41,7 +41,8 @@ The device is fully supported:
 
 Tested on a managed `YuLinca 2G09110GSMN` (2 MB flash, OEM firmware V200.1.8,
 December 2026): installation from the stock web interface with the installer
-image, the uplink port negotiating 2.5G, and the DHCP client and LLDP working.
+image, all eight RJ45 ports negotiating 2.5G, and the DHCP client and LLDP
+working. SFP modules were not tested, no module was available.
 
 ### PCB overview
 
