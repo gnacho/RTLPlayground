@@ -100,6 +100,9 @@ void uip_arp_arpin(void) __banked;
    the Ethernet frame that should be transmitted. */
 void uip_arp_out(void) __banked;
 
+/* Return 1 if the ARP table already holds an entry for ipaddr. */
+uint8_t uip_arp_has(__xdata u16_t * __xdata ipaddr) __banked;
+
 /* The uip_arp_timer() function should be called every ten seconds. It
    is responsible for flushing old entries in the ARP table. */
 void uip_arp_timer(void) __banked;
