@@ -3,27 +3,17 @@
 
 /*
  * Mercusys MS108GS-M2 (PCB 2030501262, platform NY2140 14084), 8x 2.5G RJ45.
+ * The stock firmware is unmanaged, so the only way in is the SPI clamp.
  *
- * The stock firmware is unmanaged: no web UI and no management of any kind,
- * so the only way in is a SOIC-8 clip on the 2 MB flash (U35, solder side).
- *
- * Taken from the stock dump and checked against the running hardware:
- * - RTL8224 reset on GPIO37: stock drives GPIO_32_63_DIRECTION=0x20 and
- *   toggles GPIO_32_63_OUTPUT 0 -> 0x20, same as the TP-Link TL-SG108S-M2
- *   board (2000000873) which shares this platform.
- * - The flash carries no factory MAC: 0x1FC000 is all 0xFF, so the firmware
+ * - RTL8224 reset on GPIO37, same as the TP-Link TL-SG108S-M2 (2000000873),
+ *   which shares this platform.
+ * - The flash carries no factory MAC (0x1FC000 is all 0xFF), so the firmware
  *   derives one from the chip UUID.
  * - All eight copper PHYs answer on MDIO with the RTL8224 PHY ID 0x001ccad0.
  *   MDIO address n drives front port n+1.
- * - PIN_MUX_0 reads 0x28000000 and LED_GLB_IO_EN reads 0x20000000 in the
- *   stock firmware, which is why only the power LED is driven by default.
- *   The port LEDs hang from the switch LED matrix: they need the LED sets
- *   below and a wider LED_GLB_IO_EN mask. The GLB mux stays at the chip
- *   defaults, which already match this board; the table used by the TP-Link
- *   sibling does not (only two ports lit with it).
- *
- * Port LEDs: one LED per port, steady while the port has link and blinking
- * with traffic (verified on hardware at 2.5G, 1G and 100M).
+ * - The port LEDs need the LED sets below and a wider LED_GLB_IO_EN mask. The
+ *   GLB mux stays at the chip defaults; the table used by the TP-Link sibling
+ *   only lights two of the eight ports on this board.
  */
 __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
