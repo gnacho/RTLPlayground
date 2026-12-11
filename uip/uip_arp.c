@@ -367,17 +367,25 @@ uip_arp_target(__xdata u16_t * __xdata dest, __xdata u16_t * __xdata target)
   }
 }
 /*-----------------------------------------------------------------------------------*/
-/* Return 1 if the ARP table already holds an entry for dest.
+/* Return 1 if uip_arp_out() can build the frame for dest without sending an
+   ARP request first: the ARP table holds an entry for it, or dest is the
+   broadcast address, which uip_arp_out() sends without resolving.
 
-   uip_arp_out() overwrites the outgoing packet with an ARP request when the
-   entry is missing, so the original packet is lost. An application that
-   sends to a peer it may not have talked to recently can check this first
-   and retry on the next tick instead of losing the packet silently. */
+   When this returns 0, uip_arp_out() replaces the queued packet with an ARP
+   request and the original datagram is lost. A caller that cannot afford to
+   lose it should still send once, which is what puts the request on the
+   wire, and keep a copy to retry on a later tick. Skipping the send leaves
+   the peer unresolved forever. */
 uint8_t
 uip_arp_has(__xdata u16_t * __xdata dest) __banked
 {
   __xdata u16_t target[2];
   uint8_t i;
+
+  /* uip_arp_out() sends a broadcast without looking at the ARP table. */
+  if(uip_ipaddr_cmpc(dest, broadcast_ipaddr)) {
+    return 1;
+  }
 
   uip_arp_target(dest, target);
   for(i = 0; i < UIP_ARPTAB_SIZE; ++i) {
