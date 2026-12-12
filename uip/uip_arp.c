@@ -329,11 +329,17 @@ uip_arp_arpin(void) __banked
 }
 /*-----------------------------------------------------------------------------------*/
 /* Resolve the address whose hardware address is needed to reach dest: dest
-   itself when it is on the local network, the default router otherwise. */
+   itself when it is on the local network, the default router otherwise.
+
+   With no default router set, dest is used as well. The alternative is
+   0.0.0.0, which matches the first unused ARP table slot in uip_arp_out()
+   and makes it send the frame to whatever hardware address that slot was
+   left with, with no ARP request ever going out. */
 static void
 uip_arp_target(__xdata u16_t * __xdata dest, __xdata u16_t * __xdata target)
 {
-  if(uip_ipaddr_maskcmp(dest, uip_hostaddr, uip_netmask)) {
+  if(!(uip_draddr[0] | uip_draddr[1]) ||
+     uip_ipaddr_maskcmp(dest, uip_hostaddr, uip_netmask)) {
     uip_ipaddr_copy(target, dest);
   } else {
     uip_ipaddr_copy(target, uip_draddr);
