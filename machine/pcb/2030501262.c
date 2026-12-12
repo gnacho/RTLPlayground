@@ -1,20 +1,6 @@
 #define MACHINE_CHIPSET RTL8373
 #include "machine_defs.h"
 
-/*
- * Mercusys MS108GS-M2 (PCB 2030501262, platform NY2140 14084), 8x 2.5G RJ45.
- * The stock firmware is unmanaged, so the only way in is the SPI clamp.
- *
- * - RTL8224 reset on GPIO37, same as the TP-Link TL-SG108S-M2 (2000000873),
- *   which shares this platform.
- * - The flash carries no factory MAC (0x1FC000 is all 0xFF), so the firmware
- *   derives one from the chip UUID.
- * - All eight copper PHYs answer on MDIO with the RTL8224 PHY ID 0x001ccad0.
- *   MDIO address n drives front port n+1.
- * - The port LEDs need the LED sets below and a wider LED_GLB_IO_EN mask. The
- *   GLB mux stays at the chip defaults; the table used by the TP-Link sibling
- *   only lights two of the eight ports on this board.
- */
 __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
 	.mac_flash_offset = 0x1FC000,
