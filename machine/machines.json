@@ -235,6 +235,11 @@
     "pcb": "2M_PCB43_V1_1"
   },
   {
+    "machine": "MOKERLINK_2G05110GS",
+    "friendly_name": "MokerLink 2G05110GS",
+    "pcb": "PCB_SWTG115AS_V1_0_11639"
+  },  
+  {
     "machine": "MOKERLINK_2G08110GSN",
     "friendly_name": "MokerLink 2G08110GSN",
     "pcb": "PCB_SWTG018AS_A_V2_0_1_19649"
