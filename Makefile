@@ -221,6 +221,7 @@ SRCS = \
 	ntp.c \
 	ntp_cli.c \
 	syslog.c \
+	beacon.c \
 	timer.c \
 	udp_apps.c \
 	crypto/chacha20.c

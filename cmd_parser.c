@@ -7,6 +7,7 @@
 
 #include <8051.h>
 #include "cmd_parser.h"
+#include "beacon.h"
 #include "rtl837x_common.h"
 #include "rtl837x_port.h"
 #include "rtl837x_flash.h"
@@ -1883,6 +1884,68 @@ void print_sw_version(void) __banked {
 
 
 // Identify command
+void parse_beacon(void)
+{
+	static __xdata uint8_t bcn_i;
+	static __xdata uint8_t bcn_src;
+
+	if (cmd_words_len < 2) { // no argument -> print status
+		print_string("Current beacon status: ");
+		if (beacon_state.enabled) {
+			print_string("enabled, sending to ");
+			print_ip(beacon_state.server_ip);
+			print_string(", slug ");
+			print_string_x(beacon_state.slug);
+			print_string(", interval 30s\n");
+		} else {
+			print_string("disabled\n");
+		}
+		return;
+	}
+
+	if (cmd_compare(1, "off")) {
+		beacon_stop();
+	} else if (cmd_compare(1, "fdb")) {
+		if (cmd_compare(2, "on")) {
+			beacon_state.fdb_enabled = 1;
+			beacon_state.fdb_seconds = BEACON_FDB_INTERVAL;
+			print_string("FDB datagrams enabled (experimental)\n");
+		} else if (cmd_compare(2, "off")) {
+			beacon_state.fdb_enabled = 0;
+			print_string("FDB datagrams disabled\n");
+		} else {
+			print_string("FDB datagrams are ");
+			print_string(beacon_state.fdb_enabled ? "on\n" : "off\n");
+		}
+	} else if (cmd_words_len >= 3 && parse_ip(cmd_words_b[1]) != 0) {
+		beacon_stop();
+		bcn_i = 0;
+		bcn_src = cmd_words_b[2];
+		while (bcn_i < (BEACON_TOKEN_MAX - 1) && cmd_buffer[bcn_src + bcn_i] > ' ') {
+			beacon_state.token[bcn_i] = cmd_buffer[bcn_src + bcn_i];
+			bcn_i++;
+		}
+		beacon_state.token[bcn_i] = 0;
+		if (cmd_words_len >= 4) {
+			bcn_i = 0;
+			bcn_src = cmd_words_b[3];
+			while (bcn_i < (BEACON_SLUG_MAX - 1) && cmd_buffer[bcn_src + bcn_i] > ' ') {
+				beacon_state.slug[bcn_i] = cmd_buffer[bcn_src + bcn_i];
+				bcn_i++;
+			}
+			beacon_state.slug[bcn_i] = 0;
+		}
+		beacon_state.server_ip[0] = ip[0]; beacon_state.server_ip[1] = ip[1];
+		beacon_state.server_ip[2] = ip[2]; beacon_state.server_ip[3] = ip[3];
+		beacon_state.fdb_enabled = 1;
+		beacon_state.fdb_seconds = BEACON_FDB_INTERVAL;
+		beacon_start();
+	} else {
+		print_string("Error: beacon [off|[ip-address token [slug]]]\n");
+		print_string("  beacon 192.168.1.226 mytoken sends a NetPulse beacon every 30s\n");
+	}
+}
+
 void cmd_parser(void) __banked
 {
 #ifdef DEBUG
@@ -2019,6 +2082,8 @@ void cmd_parser(void) __banked
 			}
 		} else if (cmd_compare(0, "mac")) {
 			parse_mac_cmd();
+		} else if (cmd_compare(0, "beacon")) {
+			parse_beacon();
 		} else if (cmd_compare(0, "hostname")) {
 			/* "hostname" alone reports the current name; "hostname <text>"
 			 * sets it, sanitized to JSON-safe printable ASCII. A name with

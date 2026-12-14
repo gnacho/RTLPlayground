@@ -31,6 +31,7 @@
 #include "machine.h"
 #include "phy.h"
 #include "syslog.h"
+#include "beacon.h"
 #include "dns.h"
 #include "ntp.h"
 #include "timer.h"
@@ -1245,6 +1246,8 @@ static void handle_tick(void)
 
 		// Check for button presses once a second
 		handle_button();
+		// NetPulse beacon countdown, once a second
+		beacon_tick();
 		link_irq = 1;
 		// Age the ARP cache: uip_arp_timer() expects a 10 s cadence
 		if (++arp_age_secs >= 10) {
@@ -1784,6 +1787,7 @@ void main(void)
 	uip_arp_init();
 	httpd_init();
 	lldp_init();
+	beacon_init();
 
 	management_vlan = 1; // Default management VLAN is 1
 

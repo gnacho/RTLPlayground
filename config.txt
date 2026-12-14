@@ -1,3 +1,6 @@
-ip 192.168.10.247
-gw 192.168.10.1
+ip 192.168.1.5
+gw 192.168.1.1
 netmask 255.255.255.0
+hostname switch_ms108gs
+session 18000
+lldp on

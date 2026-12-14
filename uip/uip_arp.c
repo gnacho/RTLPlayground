@@ -174,6 +174,19 @@ uip_arp_timer(void) __banked
 
 }
 /*-----------------------------------------------------------------------------------*/
+
+/* Return 1 if the ARP table already has an entry for ipaddr. */
+uint8_t uip_arp_has(__xdata u16_t * __xdata ipaddr) __banked
+{
+  uint8_t i;
+  for(i = 0; i < UIP_ARPTAB_SIZE; ++i) {
+    if(arp_table[i].ipaddr[0] != 0 && arp_table[i].ipaddr[1] != 0
+       && ipaddr[0] == arp_table[i].ipaddr[0] && ipaddr[1] == arp_table[i].ipaddr[1])
+      return 1;
+  }
+  return 0;
+}
+
 static void
 uip_arp_update(__xdata u16_t * __xdata ipaddr, __xdata struct uip_eth_addr * __xdata ethaddr)
 {
